@@ -1,0 +1,42 @@
+{
+  "name": "@aloha_kaptoxa/jira-task-formatter",
+  "version": "1.0.5",
+  "description": "Jira Task Formatter OpenCode skill - create Jira issues via MCP Atlassian. Command: /жирос",
+  "type": "module",
+  "bin": {
+    "jira-task-formatter": "./bin/install.js"
+  },
+  "files": [
+    "SKILL.md",
+    "README.md",
+    "config",
+    "templates",
+    "drafts",
+    ".opencode",
+    "bin"
+  ],
+  "scripts": {
+    "postinstall": "node bin/install.js"
+  },
+  "keywords": [
+    "opencode",
+    "skill",
+    "jira",
+    "atlassian",
+    "mcp",
+    "task-formatter"
+  ],
+  "author": "aloha_kaptoxa",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/MoNSTRiKcom/jira-task-formatter.git"
+  },
+  "bugs": {
+    "url": "https://github.com/MoNSTRiKcom/jira-task-formatter/issues"
+  },
+  "homepage": "https://github.com/MoNSTRiKcom/jira-task-formatter#readme",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

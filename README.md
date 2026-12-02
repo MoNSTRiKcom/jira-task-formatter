@@ -4,6 +4,20 @@ OpenCode-навык для создания задач в Jira через **MCP 
 
 ## Установка
 
+### Через npx (рекомендуется)
+
+```bash
+npx @aloha_kaptoxa/jira-task-formatter install
+```
+
+Или с указанием целевой директории:
+
+```bash
+npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
+```
+
+### Вручную
+
 Скопируйте папку навыка в директорию навыков OpenCode:
 
 ```bash
