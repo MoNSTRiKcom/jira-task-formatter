@@ -206,8 +206,18 @@ Wiki: {wikiUrl}
 **Подзадачи (DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect):**
 - `summary` — заголовок (обязателен)
 - `component` — компонент (обязателен, наследуется от родителя если не указан)
-- `parent` — ключ родительской задачи (Story или Bug)
+- `parent` — ключ родительской задачи (Story или Bug); **передаётся только через `jira_batch_create_issues`**, инструмент `jira_create_issue` не принимает поле `parent`
 - `epicLink`, `sprint` — наследуются от родителя
+
+## Создание подзадач и связь с родителем (Subtask → Parent)
+
+Инструмент `mcp-atlassian.jira_create_issue` **не принимает** поле `parent` (ни в формате `parent`, `parentKey`, `parentId`, ни `issueParent`). Jira требует родительскую задачу для создания подзадачи, а MCP-схема не передаёт это поле.
+
+Поэтому подзадачи (DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect) создаются **вместе с родителем одним вызовом `mcp-atlassian.jira_batch_create_issues`**:
+
+- Для черновиков (`draft full`, `draft bt-story`, `draft story-subtasks`): Story и все её подзадачи создаются в одном batch-запросе. В записи каждой подзадачи в поле `parent` указывается ключ родительской Story (создаваемой в том же batch).
+- Для одиночной подзадачи (`subtask`): родительская задача создаётся первым вызовом `jira_create_issue`, затем подзадача создаётся через `jira_batch_create_issues` с `parent`, равным ключу созданной родительской задачи.
+- Если передать `parent` через доступные инструменты невозможно — создать задачу как обычную Task (не подзадачу) и предупредить пользователя об ограничении.
 
 ## Валидация
 
