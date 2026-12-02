@@ -103,11 +103,14 @@ arguments:
 {
   "projectKey": "PROJ",
   "boardId": "123",
+  "language": "ru",
   "cachedComponents": [{"name": "backend", "id": "10001"}],
   "cachedEpics": [{"key": "PROJ-100", "summary": "Auth"}],
   "cachedSprints": [{"id": 123, "name": "Sprint 23", "state": "active"}]
 }
 ```
+
+- `language` — язык интерфейса навыка. По умолчанию берётся тот, на котором человек общается в чате (ру, en, zh, es). Можно переопределить в конфиге.
 
 ## Лицензия
 
