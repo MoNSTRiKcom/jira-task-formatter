@@ -2,53 +2,40 @@
 
 ### Обзор
 
-OpenCode навык для создания Jira задач с правильным форматированием, валидацией и интеграцией MCP Atlassian. Поддерживает 10 типов задач, иерархические черновики (Epic → BT → Story → Subtasks) и пакетное создание.
+OpenCode-навык для создания задач в Jira с правильным форматированием, валидацией и интеграцией через **MCP Atlassian**. Поддерживает 10 типов задач, иерархические черновики (Epic → BT → Story → Subtasks) и пакетное создание. Работает прямо в чате — без отдельной консоли и CLI-скриптов.
 
 ### Возможности
 
 - **10 типов задач**: Epic, Story, Task (BT), Bug, DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect
-- **Интерактивный режим**: Запрашивает обязательные поля с подсказками формата и автодополнением из MCP
-- **Валидация**: Формат Summary, обязательные поля, существование компонента/спринта
-- **Движок черновиков**: Пакетное создание иерархических структур (полное, частичное)
-- **Наследование**: Подзадачи наследуют компонент, epic link, спринт от родителя
+- **Интерактивный режим**: запрашивает обязательные поля с подсказками формата и автодополнением из MCP
+- **Валидация**: формат Summary, обязательные поля, существование компонента/спринта/эпика
+- **Движок черновиков**: пакетное создание иерархических структур (полное, частичное)
+- **Наследование**: подзадачи наследуют компонент, epic link, спринт от родителя
 - **Вывод**: JSON для API + Markdown для ревью
-- **MCP Atlassian**: Все операции через инструменты `mcp-atlassian`
+- **MCP Atlassian**: все операции через инструменты `mcp-atlassian`
+
+### Проверка MCP Atlassian
+
+При первом запуске `/жирос` навык проверяет, доступны ли инструменты `mcp-atlassian.jira_*`. Если MCP не настроен — выводит предупреждение и работает только в режиме превью (JSON/Markdown) без создания задач в Jira.
 
 ### Требования
 
 1. OpenCode с настроенным MCP Atlassian
 2. Доступ к проекту Jira
-3. Node.js 18+ (для скриптов валидации)
 
 ### Установка
 
-#### Вариант 1: NPX из GitHub (рекомендуется, всегда актуальная версия)
-
-```bash
-# Глобальная установка в ~/.config/opencode/skills/
-npx github:MoNSTRiKcom/jira-task-formatter install
-
-# Локальная установка в проекте в .opencode/skill/
-npx github:MoNSTRiKcom/jira-task-formatter install .opencode/skill
-
-# Удаление
-npx github:MoNSTRiKcom/jira-task-formatter uninstall
-```
-
-#### Вариант 2: NPX из npm (после публикации)
+#### Через npx (рекомендуется)
 
 ```bash
 # Глобальная установка в ~/.config/opencode/skills/
 npx @aloha_kaptoxa/jira-task-formatter install
 
-# Локальная установка в проекте в .opencode/skill/
-npx @aloha_kaptoxa/jira-task-formatter install .opencode/skill
-
-# Удаление
-npx @aloha_kaptoxa/jira-task-formatter uninstall
+# С указанием целевой директории
+npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
 ```
 
-#### Вариант 3: Ручное копирование
+#### Вручную
 
 ```bash
 # Глобальная установка (рекомендуется)
@@ -58,40 +45,24 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 cp -r jira-task-formatter .opencode/skill/
 ```
 
+Перезапустите OpenCode после установки.
+
 ### Конфигурация
 
 При первом запуске скилл спросит:
 
-- `project_key` — Ключ вашего Jira проекта (например, `PROJ`, `DEV`, `ACV2`)
-- `board_id` — Опционально, для выбора спринтов (найдите в URL Board Settings: `boardId=123`)
+- `project_key` — ключ вашего Jira проекта (например, `PROJ`, `DEV`, `ACV2`)
+- `board_id` — опционально, для выбора спринтов (найдите в URL Board Settings: `boardId=123`)
 
 Конфигурация сохраняется в `.jira-config.json` в корне проекта.
 
 ### Использование
 
-#### Slash-команды
+Команда: `/жирос`
 
-| Команда | Описание |
-|---------|----------|
-| `/jira-task` | Главное меню — создание одиночной задачи |
-| `/jira-task config` | Настройка/переконфигурация |
-| `/jira-task epic` | Быстрое создание Epic |
-| `/jira-task story` | Быстрое создание Story |
-| `/jira-task task` | Быстрое создание Task (BT) |
-| `/jira-task bug` | Быстрое создание Bug |
-| `/jira-task devtask` | Быстрое создание DevTask |
-| `/jira-task analtask` | Быстрое создание AnalysisTask |
-| `/jira-task subtask` | Быстрое создание SubTask |
-| `/jira-task testtask` | Быстрое создание TestingTask |
-| `/jira-task designtask` | Быстрое создание DesignTask |
-| `/jira-task defect` | Быстрое создание Defect |
-| `/jira-task draft full` | Создание полной иерархии Epic→BT→Story→Subtasks |
-| `/jira-task draft bt-story` | Создание BT+Story из Epic |
-| `/jira-task draft story-subtasks` | Создание Subtasks из Story |
+#### Интерактивное меню (без аргументов)
 
-#### Интерактивный режим
-
-Запустите `/jira-task` без аргументов для главного меню. Вам предложат:
+Запустите `/жирос` без аргументов для главного меню. Вам предложат:
 
 1. Тип задачи (выбор из 10 типов)
 2. Обязательные поля (Summary, Description и т.д.)
@@ -99,44 +70,82 @@ cp -r jira-task-formatter .opencode/skill/
 4. Просмотр сгенерированного JSON + Markdown
 5. Подтверждение для создания через MCP Atlassian
 
-#### Вывод
+#### Быстрые команды
 
-Каждая команда выдает:
+| Команда | Описание |
+|---------|----------|
+| `/жирос` | Главное интерактивное меню |
+| `/жиロス config` | Настройка/переконфигурация проекта |
+| `/жиロス epic` | Быстрое создание Epic |
+| `/жиロス story` | Быстрое создание Story |
+| `/жиロス task` | Быстрое создание Task (BT) |
+| `/жиロス bug` | Быстрое создание Bug |
+| `/жиロス subtask` | Создание подзадачи с выбором типа |
+| `/жиロス draft full` | Полный иерархический черновик (Epic → BT → Story → Subtasks) |
+| `/жиロス draft bt-story` | Черновик BT + Story от существующего Epica |
+| `/жиロス draft story-subtasks` | Черновик подзадач от существующей Story |
+| `/жиロス validate` | Валидация JSON задачи |
+| `/жиロス preview` | Превью без создания в Jira |
+| `/жиロス refresh-cache` | Обновить кэш компонентов/эпиков/спринтов |
 
-- **JSON** — Готовый для `jira_create_issue` или `jira_batch_create_issues`
-- **Markdown** — Человекочитаемый формат для ревью
+### Форматы Summary (обязательные)
 
-### Движок черновиков
+| Тип | Формат | Пример |
+|-----|--------|--------|
+| **Epic** | 2–3 слова, цель инициативы | `Авторизация пользователей` |
+| **Story** | 1–5 слов, декомпозированная задача | `Логин через email` |
+| **Task (BT)** | `D: {app} - {what}` или `D: {what}` | `D: core - настроить деплой` |
+| **Bug** | `F: {what}` (фронт) / `B: {app} - {what}` (бэк) | `F: кнопка не нажимается` |
+| **DevTask** | `D: {what}` | `D: добавить валидацию email` |
+| **AnalysisTask** | `Аналитика` или `Аналитика: {what}` | `Аналитика: производительность БД` |
+| **SubTask** | 1–6 слов, отвечает на "Что сделать?" | `Написать юнит-тесты` |
+| **TestingTask** | Свободный формат, что тестировать | `Проверить регресс авторизации` |
+| **DesignTask** | Свободный формат, что проектировать | `Сделать макет экрана логина` |
+| **Defect** | Свободный формат, что исправить | `Исправить отступы на мобильном` |
 
-Три режима иерархических черновиков:
+### Шаблон описания (для родительских типов: Epic, Story, Task, Bug)
 
-| Режим | Описание | Плейсхолдеры |
-|-------|----------|--------------|
-| `full` | Epic → BT → Story → Subtasks | `{{EPIC_KEY}}`, `{{STORY_KEY}}` |
-| `bt-story` | BT + Story из Epic | `{{EPIC_KEY}}` |
-| `story-subtasks` | Subtasks из Story | `{{STORY_KEY}}` |
+```
+Wiki: {wikiUrl}
 
-Плейсхолдеры разрешаются при пакетном создании.
+Кратко: {brief}
+```
 
-### Наследование
+### Черновики (иерархия)
 
-Подзадачи автоматически наследуют от родителя:
-- Components
-- Epic Link
-- Sprint
-- Labels (объединяются)
+| Режим | Описание | Структура |
+|-------|----------|-----------|
+| `draft full` | Полный черновик | Epic → BT → Story → AnalysisTask → DevTask |
+| `draft bt-story` | От существующего Epica | BT (если отсутствует) + Story + Subtasks |
+| `draft story-subtasks` | От существующей Story | AnalysisTask + DevTask |
+
+### Наследование полей (подзадачи)
+
+| Поле | Источник |
+|------|----------|
+| Component | Копируется из родительской задачи |
+| Epic Link | Разрешается через цепочку родителей |
+| Sprint | Копируется из родительской задачи |
+| Labels | Добавляется `draft` |
+
+### Вывод
+
+Каждая команда выдаёт:
+
+- **JSON** — готовый для `mcp-atlassian.jira_create_issue` или `mcp-atlassian.jira_batch_create_issues`
+- **Markdown** — человекочитаемый формат для ревью
 
 ### Шаблоны
 
 10 шаблонов задач в `templates/`:
-- `epic.md`, `story.md`, `task.md`, `bug.md`
-- `devtask.md`, `analysistask.md`, `subtask.md`
-- `testingtask.md`, `designtask.md`, `defect.md`
+- `epic.json`, `story.json`, `task.json`, `bug.json`
+- `devtask.json`, `analysistask.json`, `subtask.json`
+- `testingtask.json`, `designtask.json`, `defect.json`
 
-Шаблоны черновиков в `drafts/`:
-- `full-hierarchy.md`
-- `bt-story-from-epic.md`
-- `subtasks-from-story.md`
+3 шаблона черновиков в `drafts/`:
+- `full-draft.json`
+- `partial-bt-story.json`
+- `partial-story-subtasks.json`
 
 ### Переводы
 

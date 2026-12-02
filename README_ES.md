@@ -2,53 +2,40 @@
 
 ### Descripción general
 
-Una skill de OpenCode para crear issues de Jira con formato correcto, validación e integración MCP Atlassian. Soporta 10 tipos de issues, drafts jerárquicos (Epic → BT → Story → Subtasks) y creación en lote.
+Una skill de OpenCode para crear issues de Jira con formato correcto, validación e integración MCP Atlassian. Soporta 10 tipos de issues, drafts jerárquicos (Epic → BT → Story → Subtasks) y creación en lote. Funciona directamente en el chat, sin consola separada ni scripts CLI.
 
 ### Características
 
 - **10 Tipos de Issues**: Epic, Story, Task (BT), Bug, DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect
 - **Modo Interactivo**: Solicita campos requeridos con pistas de formato y autocompletado desde MCP
-- **Validación**: Formato Summary, campos requeridos, existencia de componente/sprint
+- **Validación**: Formato Summary, campos requeridos, existencia de componente/sprint/épico
 - **Motor de Drafts**: Creación en lote de estructuras jerárquicas (completo, parcial)
 - **Herencia**: Subtasks heredan component, epic link, sprint del padre
 - **Salida**: JSON para API + Markdown para revisión
 - **MCP Atlassian**: Todas las operaciones via herramientas `mcp-atlassian`
 
+### Verificación de MCP Atlassian
+
+En la primera ejecución de `/жиロス`, la skill verifica que las herramientas `mcp-atlassian.jira_*` estén disponibles. Si MCP no está configurado, muestra una advertencia y funciona solo en modo vista previa (JSON/Markdown) sin crear issues en Jira.
+
 ### Requisitos previos
 
 1. OpenCode con MCP Atlassian configurado
 2. Acceso a proyecto Jira
-3. Node.js 18+ (para scripts de validación)
 
 ### Instalación
 
-#### Opción 1: NPX desde GitHub (recomendada, siempre la última versión)
-
-```bash
-# Instalación global en ~/.config/opencode/skills/
-npx github:MoNSTRiKcom/jira-task-formatter install
-
-# Instalación local en proyecto en .opencode/skill/
-npx github:MoNSTRiKcom/jira-task-formatter install .opencode/skill
-
-# Desinstalar
-npx github:MoNSTRiKcom/jira-task-formatter uninstall
-```
-
-#### Opción 2: NPX desde npm (después de publicar)
+#### Opción 1: NPX (recomendada)
 
 ```bash
 # Instalación global en ~/.config/opencode/skills/
 npx @aloha_kaptoxa/jira-task-formatter install
 
-# Instalación локальная в проекте в .opencode/skill/
-npx @aloha_kaptoxa/jira-task-formatter install .opencode/skill
-
-# Desinstalar
-npx @aloha_kaptoxa/jira-task-formatter uninstall
+# Con directorio de destino específico
+npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
 ```
 
-#### Opción 3: Copia manual
+#### Opción 2: Copia manual
 
 ```bash
 # Instalación global (recomendada)
@@ -57,6 +44,8 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 # Instalación local en proyecto
 cp -r jira-task-formatter .opencode/skill/
 ```
+
+Reiniciar OpenCode después de la instalación.
 
 ### Configuración
 
@@ -69,75 +58,79 @@ La configuración se guarda en `.jira-config.json` en la raíz del proyecto.
 
 ### Uso
 
-#### Comandos Slash
+Comando: `/жиロス`
 
-| Comando | Descripción |
-|---------|-------------|
-| `/jira-task` | Menú principal — crear issue individual |
-| `/jira-task config` | Configurar/reconfigurar skill |
-| `/jira-task epic` | Crear Epic rápidamente |
-| `/jira-task story` | Crear Story rápidamente |
-| `/jira-task task` | Crear Task (BT) rápidamente |
-| `/jira-task bug` | Crear Bug rápidamente |
-| `/jira-task devtask` | Crear DevTask rápidamente |
-| `/jira-task analtask` | Crear AnalysisTask rápidamente |
-| `/jira-task subtask` | Crear SubTask rápidamente |
-| `/jira-task testtask` | Crear TestingTask rápidamente |
-| `/jira-task designtask` | Crear DesignTask rápidamente |
-| `/jira-task defect` | Crear Defect rápidamente |
-| `/jira-task draft full` | Crear jerarquía completa Epic→BT→Story→Subtasks |
-| `/jira-task draft bt-story` | Crear BT+Story desde Epic |
-| `/jira-task draft story-subtasks` | Crear Subtasks desde Story |
+#### Menú interactivo (sin argumentos)
 
-#### Modo Interactivo
-
-Ejecuta `/jira-task` sin argumentos para el menú principal. Se te pedirá:
+Ejecuta `/жиロス` sin argumentos para el menú principal. Se te pedirá:
 
 1. Tipo de issue (selecciona de 10 tipos)
 2. Campos requeridos (Summary, Description, etc.)
 3. Campos opcionales (Components, Sprint, Labels, etc.)
 4. Revisar JSON + Markdown generados
-5. Confirmar para crear via MCP Atlassian
+5. Confirmar para crear vía MCP Atlassian
 
-#### Salida
+#### Comandos rápidos
+
+| Comando | Descripción |
+|---------|-------------|
+| `/жиロス` | Menú interactivo principal |
+| `/жиロス config` | Configurar/reconfigurar proyecto |
+| `/жиロス epic` | Crear Epic rápidamente |
+| `/жиロス story` | Crear Story rápidamente |
+| `/жиロス task` | Crear Task (BT) rápidamente |
+| `/жиロス bug` | Crear Bug rápidamente |
+| `/жиロス subtask` | Crear SubTask (selección de tipo) |
+| `/жиロス draft full` | Draft jerárquico completo (Epic → BT → Story → Subtasks) |
+| `/жиロス draft bt-story` | Draft BT + Story desde Epic existente |
+| `/жиロス draft story-subtasks` | Draft Subtasks desde Story existente |
+| `/жиロス validate` | Validar JSON de issue |
+| `/жиロス preview` | Vista previa sin crear en Jira |
+| `/жиロス refresh-cache` | Actualizar caché de componentes/épicos/sprints |
+
+### Formatos de Summary (obligatorios)
+
+| Tipo | Formato | Ejemplo |
+|------|---------|---------|
+| **Epic** | 2–3 palabras, objetivo de la iniciativa | `Авторизация пользователей` |
+| **Story** | 1–5 palabras, tarea descompuesta | `Логин через email` |
+| **Task (BT)** | `D: {app} - {what}` o `D: {what}` | `D: core - настроить деплой` |
+| **Bug** | `F: {what}` (front) / `B: {app} - {what}` (back) | `F: кнопка не нажимается` |
+| **DevTask** | `D: {what}` | `D: добавить валидацию email` |
+| **AnalysisTask** | `Аналитика` o `Аналитика: {what}` | `Аналитика: производительность БД` |
+| **SubTask** | 1–6 palabras, responde "¿Qué hacer?" | `Написать юнит-тесты` |
+| **TestingTask** | Formato libre, ¿qué probar? | `Проверить регресс авторизации` |
+| **DesignTask** | Formato libre, ¿qué diseñar? | `Сделать макет экрана логина` |
+| **Defect** | Formato libre, ¿qué corregir? | `Исправить отступы на мобильном` |
+
+### Plantilla de descripción (para tipos padre: Epic, Story, Task, Bug)
+
+```
+Wiki: {wikiUrl}
+
+Кратко: {brief}
+```
+
+### Salida
 
 Cada comando produce:
 
-- **JSON** — Listo para `jira_create_issue` o `jira_batch_create_issues`
+- **JSON** — Listo para `mcp-atlassian.jira_create_issue` o `mcp-atlassian.jira_batch_create_issues`
 - **Markdown** — Formato legible para revisión
-
-### Motor de Drafts
-
-Tres modos de drafts jerárquicos:
-
-| Modo | Descripción | Placeholders |
-|------|-------------|--------------|
-| `full` | Epic → BT → Story → Subtasks | `{{EPIC_KEY}}`, `{{STORY_KEY}}` |
-| `bt-story` | BT + Story desde Epic | `{{EPIC_KEY}}` |
-| `story-subtasks` | Subtasks desde Story | `{{STORY_KEY}}` |
-
-Los placeholders se resuelven durante la creación en lote.
-
-### Herencia
-
-Las Subtasks heredan automáticamente del padre:
-
-- Components
-- Epic Link
-- Sprint
-- Labels (combinados)
 
 ### Plantillas
 
 10 plantillas de issues en `templates/`:
-- `epic.md`, `story.md`, `task.md`, `bug.md`
-- `devtask.md`, `analysistask.md`, `subtask.md`
-- `testingtask.md`, `designtask.md`, `defect.md`
 
-Plantillas de drafts en `drafts/`:
-- `full-hierarchy.md`
-- `bt-story-from-epic.md`
-- `subtasks-from-story.md`
+- `epic.json`, `story.json`, `task.json`, `bug.json`
+- `devtask.json`, `analysistask.json`, `subtask.json`
+- `testingtask.json`, `designtask.json`, `defect.json`
+
+3 plantillas de drafts en `drafts/`:
+
+- `full-draft.json`
+- `partial-bt-story.json`
+- `partial-story-subtasks.json`
 
 ### Traducciones
 

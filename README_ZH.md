@@ -2,53 +2,40 @@
 
 ### 概览
 
-用于创建 Jira 问题的 OpenCode 技能，支持正确格式化、验证和 MCP Atlassian 集成。支持 10 种问题类型、分层草稿（Epic → BT → Story → Subtasks）和批量创建。
+用于创建 Jira 问题的 OpenCode 技能，支持正确格式化、验证和 MCP Atlassian 集成。支持 10 种问题类型、分层草稿（Epic → BT → Story → Subtasks）和批量创建。直接在聊天中工作，无需单独控制台和 CLI 脚本。
 
 ### 功能特性
 
 - **10 种问题类型**：Epic、Story、Task (BT)、Bug、DevTask、AnalysisTask、SubTask、TestingTask、DesignTask、Defect
 - **交互模式**：提示必填字段，提供格式提示和来自 MCP 的自动补全
-- **验证**：Summary 格式、必填字段、组件/冲刺是否存在
+- **验证**：Summary 格式、必填字段、组件/冲刺/史诗是否存在
 - **草稿引擎**：批量创建分层结构（完整、部分）
 - **继承**：子任务从父级继承组件、Epic 链接、冲刺
 - **输出**：JSON 用于 API + Markdown 用于审查
 - **MCP Atlassian**：所有操作通过 `mcp-atlassian` 工具
 
+### MCP Atlassian 检查
+
+首次运行 `/жирос` 时，技能会检查 `mcp-atlassian.jira_*` 工具是否可用。如果 MCP 未配置，会输出警告并仅在预览模式（JSON/Markdown）下工作，不在 Jira 中创建任务。
+
 ### 前置要求
 
 1. 配置了 MCP Atlassian 的 OpenCode
 2. Jira 项目访问权限
-3. Node.js 18+（用于验证脚本）
 
 ### 安装
 
-#### 方式 1：NPX 从 GitHub（推荐，始终获取最新版本）
-
-```bash
-# 全局安装到 ~/.config/opencode/skills/
-npx github:MoNSTRiKcom/jira-task-formatter install
-
-# 项目本地安装到 .opencode/skill/
-npx github:MoNSTRiKcom/jira-task-formatter install .opencode/skill
-
-# 卸载
-npx github:MoNSTRiKcom/jira-task-formatter uninstall
-```
-
-#### 方式 2：NPX 从 npm（发布后）
+#### 通过 npx（推荐）
 
 ```bash
 # 全局安装到 ~/.config/opencode/skills/
 npx @aloha_kaptoxa/jira-task-formatter install
 
-# 项目本地安装到 .opencode/skill/
-npx @aloha_kaptoxa/jira-task-formatter install .opencode/skill
-
-# 卸载
-npx @aloha_kaptoxa/jira-task-formatter uninstall
+# 指定目标目录
+npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
 ```
 
-#### 方式 3：手动复制
+#### 手动复制
 
 ```bash
 # 全局安装（推荐）
@@ -57,6 +44,8 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 # 项目本地安装
 cp -r jira-task-formatter .opencode/skill/
 ```
+
+安装后重启 OpenCode。
 
 ### 配置
 
@@ -69,29 +58,11 @@ cp -r jira-task-formatter .opencode/skill/
 
 ### 使用
 
-#### 斜杠命令
+命令：`/жирос`
 
-| 命令 | 说明 |
-|------|------|
-| `/jira-task` | 主菜单 - 创建单个问题 |
-| `/jira-task config` | 配置/重新配置 |
-| `/jira-task epic` | 快速创建 Epic |
-| `/jira-task story` | 快速创建 Story |
-| `/jira-task task` | 快速创建 Task (BT) |
-| `/jira-task bug` | 快速创建 Bug |
-| `/jira-task devtask` | 快速创建 DevTask |
-| `/jira-task analtask` | 快速创建 AnalysisTask |
-| `/jira-task subtask` | 快速创建 SubTask |
-| `/jira-task testtask` | 快速创建 TestingTask |
-| `/jira-task designtask` | 快速创建 DesignTask |
-| `/jira-task defect` | 快速创建 Defect |
-| `/jira-task draft full` | 创建完整 Epic→BT→Story→Subtasks 层级 |
-| `/jira-task draft bt-story` | 从 Epic 创建 BT+Story |
-| `/jira-task draft story-subtasks` | 从 Story 创建 Subtasks |
+#### 交互菜单（无参数）
 
-#### 交互模式
-
-运行 `/jira-task` 无参数进入主菜单。将提示：
+运行 `/жирос` 无参数进入主菜单。将提示：
 
 1. 问题类型（从 10 种类型中选择）
 2. 必填字段（Summary、Description 等）
@@ -99,47 +70,59 @@ cp -r jira-task-formatter .opencode/skill/
 4. 查看生成的 JSON + Markdown
 5. 确认通过 MCP Atlassian 创建
 
-#### 输出
+#### 快速命令
+
+| 命令 | 说明 |
+|------|------|
+| `/жирос` | 主交互菜单 |
+| `/жиロス config` | 配置/重新配置项目 |
+| `/жиロス epic` | 快速创建 Epic |
+| `/жиロス story` | 快速创建 Story |
+| `/жиロス task` | 快速创建 Task (BT) |
+| `/жиロス bug` | 快速创建 Bug |
+| `/жиロス subtask` | 创建子任务（选择类型） |
+| `/жиロス draft full` | 完整分层草稿（Epic → BT → Story → Subtasks） |
+| `/жиロス draft bt-story` | 从现有 Epic 创建 BT + Story |
+| `/жиロス draft story-subtasks` | 从现有 Story 创建子任务 |
+| `/жиロス validate` | 验证 JSON 任务 |
+| `/жиロス preview` | 预览，不在 Jira 中创建 |
+| `/жиロス refresh-cache` | 刷新组件/史史诗/冲刺缓存 |
+
+### Summary 格式（必填）
+
+| 类型 | 格式 | 示例 |
+|------|------|------|
+| **Epic** | 2–3 个词，目标 | `Авторизация пользователей` |
+| **Story** | 1–5 个词，分解的任务 | `Логин через email` |
+| **Task (BT)** | `D: {app} - {what}` 或 `D: {what}` | `D: core - настроить деплой` |
+| **Bug** | `F: {what}` (前端) / `B: {app} - {what}` (后端) | `F: кнопка не нажимается` |
+| **DevTask** | `D: {what}` | `D: добавить валидацию email` |
+| **AnalysisTask** | `Аналитика` 或 `Аналитика: {what}` | `Аналитика: производительность БД` |
+| **SubTask** | 1–6 个词，回答“做什么？” | `Написать юнит-тесты` |
+| **TestingTask** | 自由格式，要测试什么 | `Проверить регресс авторизации` |
+| **DesignTask** | 自由格式，要设计什么 | `Сделать макет экрана логина` |
+| **Defect** | 自由格式，要修复什么 | `Исправить отступы на мобильном` |
+
+### 输出
 
 每个命令产生：
 
-- **JSON** - 可用于 `jira_create_issue` 或 `jira_batch_create_issues`
+- **JSON** - 可用于 `mcp-atlassian.jira_create_issue` 或 `mcp-atlassian.jira_batch_create_issues`
 - **Markdown** - 人类可读的审查格式
-
-### 草稿引擎
-
-三种分层草稿模式：
-
-| 模式 | 说明 | 占位符 |
-|------|------|--------|
-| `full` | Epic → BT → Story → Subtasks | `{{EPIC_KEY}}`, `{{STORY_KEY}}` |
-| `bt-story` | 从 Epic 创建 BT + Story | `{{EPIC_KEY}}` |
-| `story-subtasks` | 从 Story 创建 Subtasks | `{{STORY_KEY}}` |
-
-占位符在批量创建期间解析。
-
-### 继承
-
-子任务自动从父级继承：
-
-- Components
-- Epic Link
-- Sprint
-- Labels（合并）
 
 ### 模板
 
 `templates/` 中的 10 个问题模板：
 
-- `epic.md`, `story.md`, `task.md`, `bug.md`
-- `devtask.md`, `analysistask.md`, `subtask.md`
-- `testingtask.md`, `designtask.md`, `defect.md`
+- `epic.json`, `story.json`, `task.json`, `bug.json`
+- `devtask.json`, `analysistask.json`, `subtask.json`
+- `testingtask.json`, `designtask.json`, `defect.json`
 
-`drafts/` 中的草稿模板：
+`drafts/` 中的 3 个草稿模板：
 
-- `full-hierarchy.md`
-- `bt-story-from-epic.md`
-- `subtasks-from-story.md`
+- `full-draft.json`
+- `partial-bt-story.json`
+- `partial-story-subtasks.json`
 
 ### 翻译
 
