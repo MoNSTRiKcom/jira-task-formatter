@@ -41,29 +41,55 @@ description: Создание задач в Jira через MCP Atlassian. Ко�
 
 ## Команда /jira-task — интерактивное меню
 
-При вызове без аргументов агент показывает интерактивное меню в чате:
+При вызове без аргументов агент отображает **интерактивное меню с кликабельными вариантами** через инструмент `question()`, а не простой текст:
+
+### Главное меню (question)
 
 ```
-📋 Jira Task Formatter
-======================
-Project: <project_key>
-
-Команды:
-  1. epic           - Создать Epic
-  2. story          - Создать Story
-  3. task           - Создать Task (BT)
-  4. bug            - Создать Bug
-  5. subtask        - Создать подзадачу (выбор типа)
-  6. draft full     - Полный черновик (Epic + BT + Story + Subtasks)
-  7. draft bt-story - Epic есть → BT + Story
-  8. draft story-subtasks - Story есть → Subtasks
-  9. validate       - Валидация JSON
-  10. preview       - Превью без создания
-  11. config        - Переконфигурация
-  12. refresh-cache - Обновить кэш (компоненты, эпики, спринты)
+Вопрос: Что создать?
+Опции:
+  1. epic              → Создать Epic
+  2. story             → Создать Story
+  3. task              → Создать Task (BT)
+  4. bug               → Создать Bug
+  5. subtask           → Создать подзадачу (выбор типа)
+  6. draft full        → Полный черновик (Epic → BT → Story → Subtasks)
+  7. draft bt-story    → Epic есть → BT + Story
+  8. draft story-subtasks → Story есть → Subtasks
+  9. validate          → Валидация JSON
+  10. preview          → Превью без создания
+  11. config           → Переконфигурация
+  12. refresh-cache    → Обновить кэш (компоненты, эпики, спринты)
   0. Выход
+```
 
-Выберите действие:
+Агент вызывает `question()` с перечислением опций выше. Пользователь выбирает вариант кликом или цифрой. Агент не выводит просто список текстом — меню отображается как интерактивный диалог с выбором.
+
+### Подменю выбора типа подзадачи (для subtask)
+
+Если пользователь выбирает `subtask`, агент показывает второй `question()`:
+
+```
+Вопрос: Выберите тип подзадачи:
+Опции:
+  1. DevTask         → Разработка
+  2. AnalysisTask    → Аналитика
+  3. SubTask         → Подзадача
+  4. TestingTask     → Тестирование
+  5. DesignTask      → Дизайн
+  6. Defect          → Дефект
+```
+
+### Подменю выбора draft режима
+
+Если пользователь выбирает `draft`, агент показывает второй `question()`:
+
+```
+Вопрос: Какой черновик создать?
+Опции:
+  1. draft full         → Полный (Epic → BT → Story → Subtasks)
+  2. draft bt-story     → От Epic: BT + Story
+  3. draft story-subtasks → От Story: подзадачи
 ```
 
 Агент ведёт интервью в чате: задаёт вопросы по полям, проверяет форматы, показывает превью (Markdown + JSON) и создаёт задачу через `mcp-atlassian.jira_create_issue` или `mcp-atlassian.jira_batch_create_issues` после подтверждения пользователем.

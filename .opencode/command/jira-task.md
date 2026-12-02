@@ -38,29 +38,46 @@ arguments:
 
 ## Интерактивное меню (без аргументов)
 
-Запускает меню выбора действия:
+Запускает интерактивное меню с кликабельными вариантами через `question()`:
 
+**Главное меню:**
 ```
-📋 Jira Task Formatter (Jira Task)
-==================================
-Project: <project_key>
+Вопрос: Что создать?
+Опции:
+  1. epic              → Создать Epic
+  2. story             → Создать Story
+  3. task              → Создать Task (BT)
+  4. bug               → Создать Bug
+  5. subtask           → Создать подзадачу (выбор типа)
+  6. draft full        → Полный черновик (Epic → BT → Story → Subtasks)
+  7. draft bt-story    → Epic есть → BT + Story
+  8. draft story-subtasks → Story есть → Subtasks
+  9. validate          → Валидация JSON
+  10. preview          → Превью без создания
+  11. config           → Переконфигурация
+  12. refresh-cache    → Обновить кэш
+  0. Выход
+```
 
-Команды:
-  1. epic           - Создать Epic
-  2. story          - Создать Story
-  3. task           - Создать Task (BT)
-  4. bug            - Создать Bug
-  5. subtask        - Создать подзадачу (выбор типа)
-  6. draft full     - Полный черновик (Epic + BT + Story + Subtasks)
-  7. draft bt-story - Epic есть → BT + Story
-  8. draft story-subtasks - Story есть → Subtasks
-  9. validate       - Валидация JSON
-  10. preview       - Превью без создания
-  11. config        - Переконфигурация
-  12. refresh-cache - Обновить кэш
-  0. Exit
+**Подменю выбора типа подзадачи (subtask):**
+```
+Вопрос: Выберите тип подзадачи:
+Опции:
+  1. DevTask         → Разработка
+  2. AnalysisTask    → Аналитика
+  3. SubTask         → Подзадача
+  4. TestingTask     → Тестирование
+  5. DesignTask      → Дизайн
+  6. Defect          → Дефект
+```
 
-Выберите действие:
+**Подменю выбора режима черновика (draft):**
+```
+Вопрос: Какой черновик создать?
+Опции:
+  1. draft full         → Полный (Epic → BT → Story → Subtasks)
+  2. draft bt-story     → От Epic: BT + Story
+  3. draft story-subtasks → От Story: подзадачи
 ```
 
 ## Форматы Summary (обязательные)
