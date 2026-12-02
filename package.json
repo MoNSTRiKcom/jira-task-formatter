@@ -1,6 +1,6 @@
 {
   "name": "@aloha_kaptoxa/jira-task-formatter",
-  "version": "1.0.5",
+  "version": "2.0.0",
   "description": "Jira Task Formatter OpenCode skill - create Jira issues via MCP Atlassian. Command: /жирос",
   "type": "module",
   "bin": {
