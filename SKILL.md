@@ -232,13 +232,28 @@ Wiki: {wikiUrl}
 
 ## Создание подзадач и связь с родителем (Subtask → Parent)
 
+**Требование: все подзадачи должны создаваться как типы Sub-task (не обычные Task).**
+
 Инструмент `mcp-atlassian.jira_create_issue` **не принимает** поле `parent` (ни в формате `parent`, `parentKey`, `parentId`, ни `issueParent`). Jira требует родительскую задачу для создания подзадачи, а MCP-схема не передаёт это поле.
 
-Поэтому подзадачи (DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect) создаются **вместе с родителем одним вызовом `mcp-atlassian.jira_batch_create_issues`**:
+Инструмент `mcp-atlassian.jira_batch_create_issues` при попытке создать подзадачи с `parent` в том же batch возвращает **HTTPError**.
 
-- Для черновиков (`draft full`, `draft bt-story`, `draft story-subtasks`): Story и все её подзадачи создаются в одном batch-запросе. В записи каждой подзадачи в поле `parent` указывается ключ родительской Story (создаваемой в том же batch).
-- Для одиночной подзадачи (`subtask`): родительская задача создаётся первым вызовом `jira_create_issue`, затем подзадача создаётся через `jira_batch_create_issues` с `parent`, равным ключу созданной родительской задачи.
-- Если передать `parent` через доступные инструменты невозможно — создать задачу как обычную Task (не подзадачу) и предупредить пользователя об ограничении.
+Поэтому правильный подход — **двухэтапное создание**:
+
+1. **Создать родительскую задачу** (Story) через `jira_create_issue` → получить её ключ (например, `DTRND-2117`)
+2. **Создать подзадачи** через `jira_create_issue` с указанием:
+   - `issuetype`: соответствующий Sub-task тип (DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect)
+   - `parent`: `{"key": "DTRND-2117"}` — поле `parent` с объектом `key` работает при одиночном создании подзадачи, если родитель уже существует
+
+**Для черновиков (`draft full`, `draft bt-story`, `draft story-subtasks`):**
+- Сначала создаются Epic, BT, Story по одному через `jira_create_issue` (или batch без подзадач)
+- После получения ключей родителей — создаются подзадачи по одному через `jira_create_issue` с `parent: {"key": "..."}`
+
+**Для одиночной подзадачи (`subtask`):**
+- Родительская задача создаётся первым вызовом `jira_create_issue`
+- Подзадача создаётся вторым вызовом `jira_create_issue` с `issuetype` = Sub-task тип и `parent: {"key": "..."}`
+
+**Запрещено:** создавать подзадачи как обычные Task с указанием связи в описании. Все подзадачи должны быть правильными Sub-task типами в Jira.
 
 ## Валидация
 
