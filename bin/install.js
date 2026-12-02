@@ -11,10 +11,10 @@ const SKILL_ROOT = path.join(__dirname, '..');
 const SKILL_NAME = 'jira-task-formatter';
 
 function getOpenCodeSkillsDir() {
-  // OpenCode loads skills from ~/.config/opencode/skill/
+  // OpenCode loads skills from ~/.config/opencode/skills/ (plural)
   const homeDir = process.env.HOME || process.env.USERPROFILE;
   if (homeDir) {
-    return path.join(homeDir, '.config', 'opencode', 'skill');
+    return path.join(homeDir, '.config', 'opencode', 'skills');
   }
 
   throw new Error('Could not determine OpenCode config directory');
@@ -139,13 +139,13 @@ try {
 Usage: npx @aloha_kaptoxa/jira-task-formatter [command] [target-dir]
 
 Commands:
-  install [dir]     Install skill to OpenCode (default: ~/.config/opencode/skill)
+  install [dir]     Install skill to OpenCode (default: ~/.config/opencode/skills)
   uninstall [dir]   Uninstall skill from OpenCode
   --help, -h        Show this help
 
 Examples:
   npx @aloha_kaptoxa/jira-task-formatter install
-  npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skill
+  npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
   npx @aloha_kaptoxa/jira-task-formatter uninstall
       `);
       break;
