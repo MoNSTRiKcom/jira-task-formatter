@@ -99,6 +99,113 @@ Run `/jira-task` without arguments for the main menu. You'll be prompted for:
 4. Review generated JSON + Markdown
 5. Confirm to create via MCP Atlassian
 
+#### Usage Examples
+
+**Create a Story interactively:**
+
+```bash
+/jira-task story
+```
+
+Interactive flow:
+```
+> /jira-task story
+
+🔍 Searching epics...
+Select Epic:
+  1. PROJ-100: Авторизация пользователей
+  2. PROJ-105: Оплата подписки
+  3. [Create new Epic]
+  → 1
+
+📝 Enter Summary (1-5 words, task):
+  → Логин через email
+
+📄 Enter Description (Wiki URL + brief):
+  Wiki: https://wiki.company.ru/auth/email-login
+  Кратко: Добавить кнопку "Войти через email" на страницу логина
+
+🧩 Select Component:
+  1. backend
+  2. frontend
+  3. mobile
+  4. [Skip]
+  → 1
+
+🏃 Select Sprint:
+  1. Sprint 23 (active)
+  2. Sprint 24 (future)
+  3. [Skip]
+  → 1
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 PREVIEW — Story
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Summary:     Логин через email
+Type:        Story
+Epic Link:   PROJ-100
+Component:   backend
+Sprint:      Sprint 23
+
+Description:
+Wiki: https://wiki.company.ru/auth/email-login
+
+Кратко: Добавить кнопку "Войти через email" на страницу логина
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Confirm? [Y/n] → Y
+
+✅ Created: PROJ-234 (https://jira.company.ru/browse/PROJ-234)
+```
+
+**Create a full hierarchy draft (Epic → BT → Story → Subtasks):**
+
+```bash
+/jira-task draft full
+```
+
+Interactive flow:
+```
+> /jira-task draft full
+
+📦 Epic name: Авторизация пользователей
+🔧 BT name: D: core - Инфраструктура
+📖 Story name: Логин через email
+🔬 AnalysisTask: Аналитика: разобраться с OAuth
+⚙️ DevTask: D: реализовать логин через email
+🧩 Component: backend
+🏃 Sprint: Sprint 23
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+📋 PREVIEW — Full Hierarchy (5 issues)
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+Epic:        Авторизация пользователей
+  BT:        D: core - Инфраструктура
+    Story:   Логин через email
+      Sub:   Аналитика: разобраться с OAuth
+      Sub:   D: реализовать логин через email
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+Confirm? [Y/n] → Y
+
+✅ Batch created: PROJ-100, PROJ-101, PROJ-234, PROJ-235, PROJ-236
+```
+
+**Summary format requirements per type:**
+
+| Type | Format | Example |
+|------|--------|---------|
+| **Epic** | 2-3 words, goal | `Авторизация пользователей` |
+| **Story** | 1-5 words, task | `Логин через email` |
+| **Task (BT)** | `D: {app} - {what}` | `D: core - настроить деплой` |
+| **Bug** | `F: {what}` / `B: {app} - {what}` | `F: кнопка не нажимается` |
+| **DevTask** | `D: {what}` | `D: добавить валидацию email` |
+| **AnalysisTask** | `Аналитика: {what}` | `Аналитика: производительность БД` |
+| **SubTask** | 1-6 words, "What to do?" | `Написать юнит-тесты` |
+| **TestingTask** | Free, "What to test?" | `Проверить регресс авторизации` |
+| **DesignTask** | Free, "What to design?" | `Сделать макет экрана логина` |
+| **Defect** | Free, "What to fix?" | `Исправить отступы на мобильном` |
+
 #### Output
 
 Each command produces:

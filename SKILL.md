@@ -171,11 +171,63 @@ Wiki: {wikiUrl}
 - `scripts/mcp-client.ts` — MCP Atlassian wrapper
 - `scripts/draft-engine.ts` — Batch draft creation logic
 - `scripts/inheritance.ts` — Parent→child field inheritance
+- `scripts/cli.ts` — Interactive CLI entry point (menu, prompts, validation)
 
 ### Templates
 
 - `templates/*.json` — 10 single-issue templates
 - `drafts/*.json` — 3 draft hierarchy templates
+
+### CLI Entry Point
+
+Скилл использует `scripts/cli.ts` как интерактивную точку входа. При вызове slash-команды `/jira-task` OpenCode запускает:
+
+```bash
+npx tsx scripts/cli.ts [command] [subcommand]
+```
+
+**Команды CLI:**
+
+| Команда | Описание |
+|---------|----------|
+| (без аргументов) | Интерактивное меню с выбором типа задачи |
+| `config` | Настройка project_key и board_id |
+| `epic \| story \| task \| bug` | Создание задачи указанного типа |
+| `subtask` | Создание подзадачи с выбором типа (DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect) |
+| `draft full \| bt-story \| story-subtasks` | Иерархические черновики |
+| `validate` | Валидация JSON из stdin или файла |
+| `preview` | Превью без создания |
+| `refresh-cache` | Обновление кэша компонентов/эпиков/спринтов через MCP |
+
+**Интерактивное меню (по умолчанию):**
+
+```
+📋 Jira Task Formatter
+======================
+Project: PROJ
+
+Команды:
+  1. epic           - Создать Epic
+  2. story          - Создать Story
+  3. task           - Создать Task (BT)
+  4. bug            - Создать Bug
+  5. subtask        - Создать подзадачу (выбор типа)
+  6. draft full     - Полный черновик (Epic + BT + Story + Subtasks)
+  7. draft bt-story - Epic есть → BT + Story
+  8. draft story-subtasks - Story есть → Subtasks
+  9. validate       - Валидация JSON
+  10. preview       - Превью без создания
+  11. config        - Переконфигурация
+  12. refresh-cache - Обновить кэш
+  0. Exit
+
+Выберите действие: 
+```
+
+Для интеграции с OpenCode в `.opencode/command/jira-task.md` (или через SKILL.md) настройте запуск:
+```bash
+npx tsx ~/.config/opencode/skill/jira-task-formatter/scripts/cli.ts $ARGS
+```
 
 ## Error Handling
 
