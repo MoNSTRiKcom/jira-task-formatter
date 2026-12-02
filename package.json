@@ -1,5 +1,5 @@
 {
-  "name": "@monstrikcom/jira-task-formatter",
+  "name": "@aloha_kaptoxa/jira-task-formatter",
   "version": "1.0.0",
   "description": "Jira Task Formatter OpenCode skill - create Jira issues with templates, validation, and MCP Atlassian integration",
   "type": "module",
@@ -30,7 +30,7 @@
     "task-formatter",
     "mcp"
   ],
-  "author": "MoNSTRiKcom",
+  "author": "aloha_kaptoxa",
   "license": "MIT",
   "repository": {
     "type": "git",

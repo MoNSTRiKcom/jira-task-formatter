@@ -39,13 +39,13 @@ npx github:MoNSTRiKcom/jira-task-formatter uninstall
 
 ```bash
 # 全局安装到 ~/.config/opencode/skill/
-npx @monstrikcom/jira-task-formatter install
+npx @aloha_kaptoxa/jira-task-formatter install
 
 # 项目本地安装到 .opencode/skill/
-npx @monstrikcom/jira-task-formatter install .opencode/skill
+npx @aloha_kaptoxa/jira-task-formatter install .opencode/skill
 
 # 卸载
-npx @monstrikcom/jira-task-formatter uninstall
+npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 
 #### 方式 3：手动复制
