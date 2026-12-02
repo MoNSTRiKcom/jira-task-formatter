@@ -11,13 +11,7 @@ const SKILL_ROOT = path.join(__dirname, '..');
 const SKILL_NAME = 'jira-task-formatter';
 
 function getOpenCodeSkillsDir() {
-  // Priority 1: Project-local .opencode/skill/
-  const projectSkillDir = path.join(process.cwd(), '.opencode', 'skill');
-  if (fs.existsSync(path.join(process.cwd(), '.opencode'))) {
-    return projectSkillDir;
-  }
-
-  // Priority 2: Global ~/.config/opencode/skill/
+  // OpenCode loads skills from ~/.config/opencode/skill/
   const homeDir = process.env.HOME || process.env.USERPROFILE;
   if (homeDir) {
     return path.join(homeDir, '.config', 'opencode', 'skill');
@@ -60,7 +54,8 @@ function installSkill(targetDir) {
     'config',
     'templates',
     'drafts',
-    'scripts'
+    'scripts',
+    '.opencode'
   ];
 
   // Remove existing installation
@@ -144,7 +139,7 @@ try {
 Usage: npx @aloha_kaptoxa/jira-task-formatter [command] [target-dir]
 
 Commands:
-  install [dir]     Install skill to OpenCode (default: auto-detect)
+  install [dir]     Install skill to OpenCode (default: ~/.config/opencode/skill)
   uninstall [dir]   Uninstall skill from OpenCode
   --help, -h        Show this help
 
