@@ -28,6 +28,21 @@ A OpenCode skill for creating Jira issues with proper formatting, validation, an
 
 ### Installation
 
+#### Option 1: NPX (recommended, always latest)
+
+```bash
+# Global installation to ~/.config/opencode/skill/
+npx @monstrikcom/jira-task-formatter install
+
+# Project-local installation to .opencode/skill/
+npx @monstrikcom/jira-task-formatter install .opencode/skill
+
+# Uninstall
+npx @monstrikcom/jira-task-formatter uninstall
+```
+
+#### Option 2: Manual copy
+
 ```bash
 # Global installation (recommended)
 cp -r jira-task-formatter ~/.config/opencode/skill/
@@ -215,6 +230,21 @@ OpenCode скилл для создания задач в Jira с правиль
 3. Node.js 18+ (для скриптов валидации)
 
 ### Установка
+
+#### Вариант 1: NPX (рекомендуется, всегда актуальная версия)
+
+```bash
+# Глобальная установка в ~/.config/opencode/skill/
+npx @monstrikcom/jira-task-formatter install
+
+# Локальная установка в проекте в .opencode/skill/
+npx @monstrikcom/jira-task-formatter install .opencode/skill
+
+# Удаление
+npx @monstrikcom/jira-task-formatter uninstall
+```
+
+#### Вариант 2: Ручное копирование
 
 ```bash
 # Глобальная установка (рекомендуется)
@@ -404,6 +434,21 @@ MIT
 
 ### 安装
 
+#### 方式 1：NPX（推荐，始终获取最新版本）
+
+```bash
+# 全局安装到 ~/.config/opencode/skill/
+npx @monstrikcom/jira-task-formatter install
+
+# 项目本地安装到 .opencode/skill/
+npx @monstrikcom/jira-task-formatter install .opencode/skill
+
+# 卸载
+npx @monstrikcom/jira-task-formatter uninstall
+```
+
+#### 方式 2：手动复制
+
 ```bash
 # 全局安装（推荐）
 cp -r jira-task-formatter ~/.config/opencode/skill/
@@ -567,6 +612,21 @@ Una skill de OpenCode para crear issues en Jira con formato correcto, validació
 3. Node.js 18+ (para scripts de validación)
 
 ### Instalación
+
+#### Opción 1: NPX (recomendada, siempre la última versión)
+
+```bash
+# Instalación global en ~/.config/opencode/skill/
+npx @monstrikcom/jira-task-formatter install
+
+# Instalación local en proyecto en .opencode/skill/
+npx @monstrikcom/jira-task-formatter install .opencode/skill
+
+# Desinstalar
+npx @monstrikcom/jira-task-formatter uninstall
+```
+
+#### Opción 2: Copia manual
 
 ```bash
 # Instalación global (recomendada)
