@@ -28,7 +28,20 @@ A OpenCode skill for creating Jira issues with proper formatting, validation, an
 
 ### Installation
 
-#### Option 1: NPX (recommended, always latest)
+#### Option 1: NPX from GitHub (recommended, always latest)
+
+```bash
+# Global installation to ~/.config/opencode/skill/
+npx github:MoNSTRiKcom/jira-task-formatter install
+
+# Project-local installation to .opencode/skill/
+npx github:MoNSTRiKcom/jira-task-formatter install .opencode/skill
+
+# Uninstall
+npx github:MoNSTRiKcom/jira-task-formatter uninstall
+```
+
+#### Option 2: NPX from npm (after publishing)
 
 ```bash
 # Global installation to ~/.config/opencode/skill/
@@ -41,7 +54,7 @@ npx @monstrikcom/jira-task-formatter install .opencode/skill
 npx @monstrikcom/jira-task-formatter uninstall
 ```
 
-#### Option 2: Manual copy
+#### Option 3: Manual copy
 
 ```bash
 # Global installation (recommended)
@@ -231,7 +244,20 @@ OpenCode скилл для создания задач в Jira с правиль
 
 ### Установка
 
-#### Вариант 1: NPX (рекомендуется, всегда актуальная версия)
+#### Вариант 1: NPX из GitHub (рекомендуется, всегда актуальная версия)
+
+```bash
+# Глобальная установка в ~/.config/opencode/skill/
+npx github:MoNSTRiKcom/jira-task-formatter install
+
+# Локальная установка в проекте в .opencode/skill/
+npx github:MoNSTRiKcom/jira-task-formatter install .opencode/skill
+
+# Удаление
+npx github:MoNSTRiKcom/jira-task-formatter uninstall
+```
+
+#### Вариант 2: NPX из npm (после публикации)
 
 ```bash
 # Глобальная установка в ~/.config/opencode/skill/
@@ -244,7 +270,7 @@ npx @monstrikcom/jira-task-formatter install .opencode/skill
 npx @monstrikcom/jira-task-formatter uninstall
 ```
 
-#### Вариант 2: Ручное копирование
+#### Вариант 3: Ручное копирование
 
 ```bash
 # Глобальная установка (рекомендуется)
@@ -434,7 +460,20 @@ MIT
 
 ### 安装
 
-#### 方式 1：NPX（推荐，始终获取最新版本）
+#### 方式 1：NPX 从 GitHub（推荐，始终获取最新版本）
+
+```bash
+# 全局安装到 ~/.config/opencode/skill/
+npx github:MoNSTRiKcom/jira-task-formatter install
+
+# 项目本地安装到 .opencode/skill/
+npx github:MoNSTRiKcom/jira-task-formatter install .opencode/skill
+
+# 卸载
+npx github:MoNSTRiKcom/jira-task-formatter uninstall
+```
+
+#### 方式 2：NPX 从 npm（发布后）
 
 ```bash
 # 全局安装到 ~/.config/opencode/skill/
@@ -447,7 +486,7 @@ npx @monstrikcom/jira-task-formatter install .opencode/skill
 npx @monstrikcom/jira-task-formatter uninstall
 ```
 
-#### 方式 2：手动复制
+#### 方式 3：手动复制
 
 ```bash
 # 全局安装（推荐）
@@ -613,7 +652,20 @@ Una skill de OpenCode para crear issues en Jira con formato correcto, validació
 
 ### Instalación
 
-#### Opción 1: NPX (recomendada, siempre la última versión)
+#### Opción 1: NPX desde GitHub (recomendada, siempre la última versión)
+
+```bash
+# Instalación global en ~/.config/opencode/skill/
+npx github:MoNSTRiKcom/jira-task-formatter install
+
+# Instalación local en proyecto en .opencode/skill/
+npx github:MoNSTRiKcom/jira-task-formatter install .opencode/skill
+
+# Desinstalar
+npx github:MoNSTRiKcom/jira-task-formatter uninstall
+```
+
+#### Opción 2: NPX desde npm (después de publicar)
 
 ```bash
 # Instalación global en ~/.config/opencode/skill/
@@ -626,7 +678,7 @@ npx @monstrikcom/jira-task-formatter install .opencode/skill
 npx @monstrikcom/jira-task-formatter uninstall
 ```
 
-#### Opción 2: Copia manual
+#### Opción 3: Copia manual
 
 ```bash
 # Instalación global (recomendada)
