@@ -1,5 +1,5 @@
 {
-  "name": "жирос",
+  "name": "jira-task",
   "description": "Create Jira issues with interactive prompts, templates, and draft creation via MCP Atlassian",
   "arguments": [
     {

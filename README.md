@@ -1,4 +1,4 @@
-# Jira Task Formatter (Жирос)
+# Jira Task Formatter
 
 OpenCode-навык для создания задач в Jira через **MCP Atlassian**. Команды запускаются в чате, без отдельной консоли и CLI-скриптов.
 
@@ -14,6 +14,12 @@ npx @aloha_kaptoxa/jira-task-formatter install
 
 ```bash
 npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
+```
+
+### Удаление
+
+```bash
+npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 
 ### Вручную
@@ -35,7 +41,7 @@ cp -r jira-task-formatter .opencode/skill/
 ## Команда
 
 ```
-/жирос — интерактивное меню (Epic, Story, Task, Bug, подзадача, черновики, конфиг, кэш)
+/jira-task — интерактивное меню (Epic, Story, Task, Bug, подзадача, черновики, конфиг, кэш)
 ```
 
 ## Требования
@@ -46,7 +52,7 @@ cp -r jira-task-formatter .opencode/skill/
 
 ## Конфигурация
 
-При первом запуске `/жирос` агент спросит `project_key` и опционально `board_id`, сохранит в `.jira-config.json`.
+При первом запуске `/jira-task` агент спросит `project_key` и опционально `board_id`, сохранит в `.jira-config.json`.
 
 ## Подробнее
 

@@ -1,5 +1,5 @@
 ---
-name: жирос
+name: jira-task
 description: Create Jira issues with interactive prompts, templates, and draft creation via MCP Atlassian
 arguments:
   - name: command
@@ -10,26 +10,26 @@ arguments:
     required: false
 ---
 
-# /жирос — Jira Task Formatter
+# /jira-task — Jira Task Formatter
 
 Создаёт Jira задачи с интерактивными подсказками, шаблонами и пакетным созданием через MCP Atlassian. Работает прямо в чате OpenCode — без отдельной консоли и CLI-скриптов.
 
 ## Использование
 
 ```bash
-/жирос                    # Интерактивное меню с выбором типа задачи
-/жиロス config            # Настройка project_key и board_id
-/жиロス epic              # Быстрое создание Epic
-/жиロス story             # Быстрое создание Story
-/жиロス task              # Быстрое создание Task (BT)
-/жиロス bug               # Быстрое создание Bug
-/жиロス subtask           # Создание подзадачи (с выбором типа)
-/жиロス draft full        # Полный черновик: Epic + BT + Story + Subtasks
-/жиロス draft bt-story    # Epic есть → BT + Story
-/жиロス draft story-subtasks # Story есть → Subtasks
-/жиロス validate          # Валидация JSON
-/жиロス preview           # Превью без создания
-/жиロス refresh-cache     # Обновление кэша компонентов/эпиков/спринтов
+/jira-task                    # Интерактивное меню с выбором типа задачи
+/jira-task config            # Настройка project_key и board_id
+/jira-task epic              # Быстрое создание Epic
+/jira-task story             # Быстрое создание Story
+/jira-task task              # Быстрое создание Task (BT)
+/jira-task bug               # Быстрое создание Bug
+/jira-task subtask           # Создание подзадачи (с выбором типа)
+/jira-task draft full        # Полный черновик: Epic + BT + Story + Subtasks
+/jira-task draft bt-story    # Epic есть → BT + Story
+/jira-task draft story-subtasks # Story есть → Subtasks
+/jira-task validate          # Валидация JSON
+/jira-task preview           # Превью без создания
+/jira-task refresh-cache     # Обновление кэша компонентов/эпиков/спринтов
 ```
 
 ## Проверка MCP Atlassian
@@ -41,8 +41,8 @@ arguments:
 Запускает меню выбора действия:
 
 ```
-📋 Jira Task Formatter (Жирос)
-==============================
+📋 Jira Task Formatter (Jira Task)
+==================================
 Project: <project_key>
 
 Команды:

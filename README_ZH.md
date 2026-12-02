@@ -16,7 +16,7 @@
 
 ### MCP Atlassian 检查
 
-首次运行 `/жирос` 时，技能会检查 `mcp-atlassian.jira_*` 工具是否可用。如果 MCP 未配置，会输出警告并仅在预览模式（JSON/Markdown）下工作，不在 Jira 中创建任务。
+首次运行 `/jira-task` 时，技能会检查 `mcp-atlassian.jira_*` 工具是否可用。如果 MCP 未配置，会输出警告并仅在预览模式（JSON/Markdown）下工作，不在 Jira 中创建任务。
 
 ### 前置要求
 
@@ -33,6 +33,12 @@ npx @aloha_kaptoxa/jira-task-formatter install
 
 # 指定目标目录
 npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
+```
+
+#### 卸载
+
+```bash
+npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 
 #### 手动复制
@@ -58,11 +64,11 @@ cp -r jira-task-formatter .opencode/skill/
 
 ### 使用
 
-命令：`/жирос`
+命令：`/jira-task`
 
 #### 交互菜单（无参数）
 
-运行 `/жирос` 无参数进入主菜单。将提示：
+运行 `/jira-task` 无参数进入主菜单。将提示：
 
 1. 问题类型（从 10 种类型中选择）
 2. 必填字段（Summary、Description 等）
@@ -74,19 +80,19 @@ cp -r jira-task-formatter .opencode/skill/
 
 | 命令 | 说明 |
 |------|------|
-| `/жирос` | 主交互菜单 |
-| `/жиロス config` | 配置/重新配置项目 |
-| `/жиロス epic` | 快速创建 Epic |
-| `/жиロス story` | 快速创建 Story |
-| `/жиロス task` | 快速创建 Task (BT) |
-| `/жиロス bug` | 快速创建 Bug |
-| `/жиロス subtask` | 创建子任务（选择类型） |
-| `/жиロス draft full` | 完整分层草稿（Epic → BT → Story → Subtasks） |
-| `/жиロス draft bt-story` | 从现有 Epic 创建 BT + Story |
-| `/жиロス draft story-subtasks` | 从现有 Story 创建子任务 |
-| `/жиロス validate` | 验证 JSON 任务 |
-| `/жиロス preview` | 预览，不在 Jira 中创建 |
-| `/жиロス refresh-cache` | 刷新组件/史史诗/冲刺缓存 |
+| `/jira-task` | 主交互菜单 |
+| `/jira-task config` | 配置/重新配置项目 |
+| `/jira-task epic` | 快速创建 Epic |
+| `/jira-task story` | 快速创建 Story |
+| `/jira-task task` | 快速创建 Task (BT) |
+| `/jira-task bug` | 快速创建 Bug |
+| `/jira-task subtask` | 创建子任务（选择类型） |
+| `/jira-task draft full` | 完整分层草稿（Epic → BT → Story → Subtasks） |
+| `/jira-task draft bt-story` | 从现有 Epic 创建 BT + Story |
+| `/jira-task draft story-subtasks` | 从现有 Story 创建子任务 |
+| `/jira-task validate` | 验证 JSON 任务 |
+| `/jira-task preview` | 预览，不在 Jira 中创建 |
+| `/jira-task refresh-cache` | 刷新组件/史诗/冲刺缓存 |
 
 ### Summary 格式（必填）
 

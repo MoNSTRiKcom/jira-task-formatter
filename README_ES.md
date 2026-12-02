@@ -16,7 +16,7 @@ Una skill de OpenCode para crear issues de Jira con formato correcto, validació
 
 ### Verificación de MCP Atlassian
 
-En la primera ejecución de `/жиロス`, la skill verifica que las herramientas `mcp-atlassian.jira_*` estén disponibles. Si MCP no está configurado, muestra una advertencia y funciona solo en modo vista previa (JSON/Markdown) sin crear issues en Jira.
+En la primera ejecución de `/jira-task`, la skill verifica que las herramientas `mcp-atlassian.jira_*` estén disponibles. Si MCP no está configurado, muestra una advertencia y funciona solo en modo vista previa (JSON/Markdown) sin crear issues en Jira.
 
 ### Requisitos previos
 
@@ -33,6 +33,12 @@ npx @aloha_kaptoxa/jira-task-formatter install
 
 # Con directorio de destino específico
 npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
+```
+
+#### Desinstalar
+
+```bash
+npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 
 #### Opción 2: Copia manual
@@ -58,11 +64,11 @@ La configuración se guarda en `.jira-config.json` en la raíz del proyecto.
 
 ### Uso
 
-Comando: `/жиロス`
+Comando: `/jira-task`
 
 #### Menú interactivo (sin argumentos)
 
-Ejecuta `/жиロス` sin argumentos para el menú principal. Se te pedirá:
+Ejecuta `/jira-task` sin argumentos para el menú principal. Se te pedirá:
 
 1. Tipo de issue (selecciona de 10 tipos)
 2. Campos requeridos (Summary, Description, etc.)
@@ -74,19 +80,19 @@ Ejecuta `/жиロス` sin argumentos para el menú principal. Se te pedirá:
 
 | Comando | Descripción |
 |---------|-------------|
-| `/жиロス` | Menú interactivo principal |
-| `/жиロス config` | Configurar/reconfigurar proyecto |
-| `/жиロス epic` | Crear Epic rápidamente |
-| `/жиロス story` | Crear Story rápidamente |
-| `/жиロス task` | Crear Task (BT) rápidamente |
-| `/жиロス bug` | Crear Bug rápidamente |
-| `/жиロス subtask` | Crear SubTask (selección de tipo) |
-| `/жиロス draft full` | Draft jerárquico completo (Epic → BT → Story → Subtasks) |
-| `/жиロス draft bt-story` | Draft BT + Story desde Epic existente |
-| `/жиロス draft story-subtasks` | Draft Subtasks desde Story existente |
-| `/жиロス validate` | Validar JSON de issue |
-| `/жиロス preview` | Vista previa sin crear en Jira |
-| `/жиロス refresh-cache` | Actualizar caché de componentes/épicos/sprints |
+| `/jira-task` | Menú interactivo principal |
+| `/jira-task config` | Configurar/reconfigurar proyecto |
+| `/jira-task epic` | Crear Epic rápidamente |
+| `/jira-task story` | Crear Story rápidamente |
+| `/jira-task task` | Crear Task (BT) rápidamente |
+| `/jira-task bug` | Crear Bug rápidamente |
+| `/jira-task subtask` | Crear SubTask (selección de tipo) |
+| `/jira-task draft full` | Draft jerárquico completo (Epic → BT → Story → Subtasks) |
+| `/jira-task draft bt-story` | Draft BT + Story desde Epic existente |
+| `/jira-task draft story-subtasks` | Draft Subtasks desde Story existente |
+| `/jira-task validate` | Validar JSON de issue |
+| `/jira-task preview` | Vista previa sin crear en Jira |
+| `/jira-task refresh-cache` | Actualizar caché de componentes/épicos/sprints |
 
 ### Formatos de Summary (obligatorios)
 

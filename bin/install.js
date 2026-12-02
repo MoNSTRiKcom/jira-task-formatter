@@ -78,9 +78,23 @@ function installSkill(targetDir) {
   console.log(`\n✅ ${SKILL_NAME} installed successfully!`);
   console.log(`\n📍 Location: ${destination}`);
   console.log(`\n🚀 Usage:`);
-  console.log(`   /жирос          - Main menu`);
-  console.log(`   /жиロス config   - Configure project`);
+  console.log(`   /jira-task          - Main menu`);
+  console.log(`   /jira-task config   - Configure project`);
   console.log(`\n🔄 Restart OpenCode to load the skill.`);
+}
+
+function uninstallSkill(targetDir) {
+  const destination = targetDir || path.join(getOpenCodeSkillsDir(), SKILL_NAME);
+
+  console.log(`🗑️  Uninstalling ${SKILL_NAME} skill...`);
+  console.log(`   From: ${destination}`);
+
+  if (fs.existsSync(destination)) {
+    fs.rmSync(destination, { recursive: true, force: true });
+    console.log(`\n✅ ${SKILL_NAME} uninstalled successfully!`);
+  } else {
+    console.log(`\n⚠ ${SKILL_NAME} not found at ${destination}`);
+  }
 }
 
 const args = process.argv.slice(2);
@@ -93,14 +107,18 @@ Usage: npx @aloha_kaptoxa/jira-task-formatter [command] [target-dir]
 
 Commands:
   install [dir]     Install skill to OpenCode (default: ~/.config/opencode/skills)
+  uninstall [dir]   Uninstall skill from OpenCode (default: ~/.config/opencode/skills/jira-task-formatter)
   --help, -h        Show this help
 
 Examples:
   npx @aloha_kaptoxa/jira-task-formatter install
   npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
+  npx @aloha_kaptoxa/jira-task-formatter uninstall
   `);
 } else if (command === 'install') {
   installSkill(targetDir);
+} else if (command === 'uninstall') {
+  uninstallSkill(targetDir);
 } else {
   console.error(`Unknown command: ${command}`);
   process.exit(1);

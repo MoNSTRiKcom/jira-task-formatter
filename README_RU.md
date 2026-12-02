@@ -16,7 +16,7 @@ OpenCode-навык для создания задач в Jira с правиль
 
 ### Проверка MCP Atlassian
 
-При первом запуске `/жирос` навык проверяет, доступны ли инструменты `mcp-atlassian.jira_*`. Если MCP не настроен — выводит предупреждение и работает только в режиме превью (JSON/Markdown) без создания задач в Jira.
+При первом запуске `/jira-task` навык проверяет, доступны ли инструменты `mcp-atlassian.jira_*`. Если MCP не настроен — выводит предупреждение и работает только в режиме превью (JSON/Markdown) без создания задач в Jira.
 
 ### Требования
 
@@ -33,6 +33,12 @@ npx @aloha_kaptoxa/jira-task-formatter install
 
 # С указанием целевой директории
 npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
+```
+
+#### Удаление
+
+```bash
+npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 
 #### Вручную
@@ -58,11 +64,11 @@ cp -r jira-task-formatter .opencode/skill/
 
 ### Использование
 
-Команда: `/жирос`
+Команда: `/jira-task`
 
 #### Интерактивное меню (без аргументов)
 
-Запустите `/жирос` без аргументов для главного меню. Вам предложат:
+Запустите `/jira-task` без аргументов для главного меню. Вам предложат:
 
 1. Тип задачи (выбор из 10 типов)
 2. Обязательные поля (Summary, Description и т.д.)
@@ -74,19 +80,19 @@ cp -r jira-task-formatter .opencode/skill/
 
 | Команда | Описание |
 |---------|----------|
-| `/жирос` | Главное интерактивное меню |
-| `/жиロス config` | Настройка/переконфигурация проекта |
-| `/жиロス epic` | Быстрое создание Epic |
-| `/жиロス story` | Быстрое создание Story |
-| `/жиロス task` | Быстрое создание Task (BT) |
-| `/жиロス bug` | Быстрое создание Bug |
-| `/жиロス subtask` | Создание подзадачи с выбором типа |
-| `/жиロス draft full` | Полный иерархический черновик (Epic → BT → Story → Subtasks) |
-| `/жиロス draft bt-story` | Черновик BT + Story от существующего Epica |
-| `/жиロス draft story-subtasks` | Черновик подзадач от существующей Story |
-| `/жиロス validate` | Валидация JSON задачи |
-| `/жиロス preview` | Превью без создания в Jira |
-| `/жиロス refresh-cache` | Обновить кэш компонентов/эпиков/спринтов |
+| `/jira-task` | Главное интерактивное меню |
+| `/jira-task config` | Настройка/переконфигурация проекта |
+| `/jira-task epic` | Быстрое создание Epic |
+| `/jira-task story` | Быстрое создание Story |
+| `/jira-task task` | Быстрое создание Task (BT) |
+| `/jira-task bug` | Быстрое создание Bug |
+| `/jira-task subtask` | Создание подзадачи с выбором типа |
+| `/jira-task draft full` | Полный иерархический черновик (Epic → BT → Story → Subtasks) |
+| `/jira-task draft bt-story` | Черновик BT + Story от существующего Epica |
+| `/jira-task draft story-subtasks` | Черновик подзадач от существующей Story |
+| `/jira-task validate` | Валидация JSON задачи |
+| `/jira-task preview` | Превью без создания в Jira |
+| `/jira-task refresh-cache` | Обновить кэш компонентов/эпиков/спринтов |
 
 ### Форматы Summary (обязательные)
 
