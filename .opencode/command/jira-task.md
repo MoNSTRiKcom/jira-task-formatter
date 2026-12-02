@@ -10,38 +10,40 @@ arguments:
     required: false
 ---
 
-# /jira-task — Jira Task Formatter
+# /жирос — Jira Task Formatter
 
-Создаёт Jira задачи с интерактивными подсказками, шаблонами и пакетным созданием через MCP Atlassian.
+Создаёт Jira задачи с интерактивными подсказками, шаблонами и пакетным созданием через MCP Atlassian. Работает прямо в чате OpenCode — без отдельной консоли и CLI-скриптов.
 
 ## Использование
 
 ```bash
-/jira-task                    # Интерактивное меню с выбором типа задачи
-/jira-task config             # Настройка project_key и board_id
-/jira-task epic               # Быстрое создание Epic
-/jira-task story              # Быстрое создание Story
-/jira-task task               # Быстрое создание Task (BT)
-/jira-task bug                # Быстрое создание Bug
-/jira-task subtask            # Создание подзадачи (с выбором типа)
-/jira-task draft full         # Полный черновик: Epic + BT + Story + Subtasks
-/jira-task draft bt-story     # Epic есть → BT + Story
-/jira-task draft story-subtasks # Story есть → Subtasks
-/jira-task validate           # Валидация JSON
-/jira-task preview            # Превью без создания
-/jira-task refresh-cache      # Обновление кэша компонентов/эпиков/спринтов
+/жирос                    # Интерактивное меню с выбором типа задачи
+/жиロス config            # Настройка project_key и board_id
+/жиロス epic              # Быстрое создание Epic
+/жиロス story             # Быстрое создание Story
+/жиロス task              # Быстрое создание Task (BT)
+/жиロス bug               # Быстрое создание Bug
+/жиロス subtask           # Создание подзадачи (с выбором типа)
+/жиロス draft full        # Полный черновик: Epic + BT + Story + Subtasks
+/жиロス draft bt-story    # Epic есть → BT + Story
+/жиロス draft story-subtasks # Story есть → Subtasks
+/жиロス validate          # Валидация JSON
+/жиロス preview           # Превью без создания
+/жиロス refresh-cache     # Обновление кэша компонентов/эпиков/спринтов
 ```
 
-## Описание команд
+## Проверка MCP Atlassian
 
-### Интерактивное меню (без аргументов)
+При первом запуске навык проверяет, доступны ли инструменты `mcp-atlassian.jira_*`. Если MCP не настроен — выводит предупреждение и работает только в режиме превью.
+
+## Интерактивное меню (без аргументов)
 
 Запускает меню выбора действия:
 
 ```
-📋 Jira Task Formatter
-======================
-Project: PROJ
+📋 Jira Task Formatter (Жирос)
+==============================
+Project: <project_key>
 
 Команды:
   1. epic           - Создать Epic
@@ -58,25 +60,8 @@ Project: PROJ
   12. refresh-cache - Обновить кэш
   0. Exit
 
-Выберите действие: 
+Выберите действие:
 ```
-
-### Прямые команды
-
-| Команда | Описание |
-|---------|----------|
-| `epic` | Создать Epic — цель проекта (2-3 слова) |
-| `story` | Создать Story — задача пользователя (1-5 слов) |
-| `task` | Создать Task (BT) — техническая задача `D: app - что` |
-| `bug` | Создать Bug — дефект `F: что` (front) / `B: app - что` (back) |
-| `subtask` | Создать подзадачу — выбор типа: DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect |
-| `draft full` | Полная иерархия: Epic → BT → Story → AnalysisTask + DevTask |
-| `draft bt-story` | Частичная: Epic есть → BT (если нет) + Story + Subtasks |
-| `draft story-subtasks` | Частичная: Story есть → AnalysisTask + DevTask |
-| `validate` | Валидация JSON из stdin или файла |
-| `preview` | Превью Markdown/JSON без создания в Jira |
-| `config` | Настройка/переконфигурация project_key и board_id |
-| `refresh-cache` | Обновление кэша компонентов/эпиков/спринтов через MCP |
 
 ## Форматы Summary (обязательные)
 
@@ -92,44 +77,6 @@ Project: PROJ
 | **TestingTask** | Свободный, "Что тестировать?" | `Проверить регресс авторизации` |
 | **DesignTask** | Свободный, "Что спроектировать?" | `Сделать макет экрана логина` |
 | **Defect** | Свободный, "Что исправить?" | `Исправить отступы на мобильном` |
-
-## Примеры
-
-### Создание Story
-
-```bash
-/jira-task story
-```
-
-Интерактивный поток:
-1. Выбор Epic из списка (через MCP поиск)
-2. Ввод Summary: `Логин через email`
-3. Ввод Description: Wiki URL + кратко
-4. Выбор Component (из кэша/MCP)
-5. Выбор Sprint (из кэша/MCP)
-6. Превью Markdown + JSON
-7. Подтверждение → Создание через MCP
-
-### Полная иерархия (draft full)
-
-```bash
-/jira-task draft full
-```
-
-Создаёт 5 задач за один раз:
-- Epic: `Авторизация пользователей`
-- BT: `D: core - Инфраструктура`
-- Story: `Логин через email`
-- AnalysisTask: `Аналитика: разобраться с OAuth`
-- DevTask: `D: реализовать логин через email`
-
-Все подзадачи наследуют Component, Epic Link, Sprint от родителей.
-
-## Требования
-
-1. **MCP Atlassian** настроен в OpenCode
-2. Доступ к проекту Jira
-3. Node.js 18+ (для CLI скриптов)
 
 ## Конфигурация
 
