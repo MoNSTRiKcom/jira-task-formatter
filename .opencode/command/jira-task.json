@@ -1,0 +1,16 @@
+{
+  "name": "jira-task",
+  "description": "Create Jira issues with interactive prompts, templates, and draft creation via MCP Atlassian",
+  "arguments": [
+    {
+      "name": "command",
+      "description": "Command to execute (epic, story, task, bug, subtask, draft, validate, preview, config, refresh-cache)",
+      "required": false
+    },
+    {
+      "name": "subcommand",
+      "description": "Subcommand for draft (full, bt-story, story-subtasks)",
+      "required": false
+    }
+  ]
+}
