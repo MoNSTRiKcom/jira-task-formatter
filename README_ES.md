@@ -87,9 +87,9 @@ Ejecuta `/jira-task` sin argumentos para el menú principal. Se te pedirá:
 | `/jira-task task` | Crear Task (BT) rápidamente |
 | `/jira-task bug` | Crear Bug rápidamente |
 | `/jira-task subtask` | Crear SubTask (selección de tipo) |
-| `/jira-task draft full` | Draft jerárquico completo (Epic → BT → Story → Subtasks) |
+| `/jira-task draft full` | Draft jerárquico completo (Epic → BT → Story → AnalysisTask + DevTask) |
 | `/jira-task draft bt-story` | Draft BT + Story desde Epic existente |
-| `/jira-task draft story-subtasks` | Draft Subtasks desde Story existente |
+| `/jira-task draft story-subtasks` | Draft Subtasks (AnalysisTask + DevTask) desde Story existente |
 | `/jira-task validate` | Validar JSON de issue |
 | `/jira-task preview` | Vista previa sin crear en Jira |
 | `/jira-task refresh-cache` | Actualizar caché de componentes/épicos/sprints |

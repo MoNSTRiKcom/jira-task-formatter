@@ -75,9 +75,9 @@ arguments:
 ```
 Вопрос: Какой черновик создать?
 Опции:
-  1. draft full         → Полный (Epic → BT → Story → Subtasks)
+  1. draft full         → Полный (Epic → BT → Story → AnalysisTask + DevTask)
   2. draft bt-story     → От Epic: BT + Story
-  3. draft story-subtasks → От Story: подзадачи
+  3. draft story-subtasks → От Story: AnalysisTask + DevTask
 ```
 
 ## Черновики — заглушки по умолчанию (без вопросов)
@@ -105,10 +105,11 @@ arguments:
 
 ## ⚠️ Важно: Epic Link не проставляется автоматически
 
-В режиме `draft full` (Epic → BT → Story → Subtasks):
+В режиме `draft full` (Epic → BT → Story → **AnalysisTask + DevTask**):
 - Epic создаётся первым
 - BT и Story должны иметь `epicLink` на созданный Epic
 - **Однако `epicLink` НЕ проставляется автоматически** (ограничение batch-создания: ключ Epic неизвестен до создания)
+- В Story создаются **только две подзадачи**: AnalysisTask и DevTask
 
 В результатах создания выводится **предупреждение**:
 > ⚠️ Epic Link не проставлен. После создания задач укажите Epic вручную для: BT, Story.

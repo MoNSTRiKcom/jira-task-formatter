@@ -87,9 +87,9 @@ cp -r jira-task-formatter .opencode/skill/
 | `/jira-task task` | Быстрое создание Task (BT) |
 | `/jira-task bug` | Быстрое создание Bug |
 | `/jira-task subtask` | Создание подзадачи с выбором типа |
-| `/jira-task draft full` | Полный иерархический черновик (Epic → BT → Story → Subtasks) |
+| `/jira-task draft full` | Полный иерархический черновик (Epic → BT → Story → AnalysisTask + DevTask) |
 | `/jira-task draft bt-story` | Черновик BT + Story от существующего Epica |
-| `/jira-task draft story-subtasks` | Черновик подзадач от существующей Story |
+| `/jira-task draft story-subtasks` | Черновик подзадач (AnalysisTask + DevTask) от существующей Story |
 | `/jira-task validate` | Валидация JSON задачи |
 | `/jira-task preview` | Превью без создания в Jira |
 | `/jira-task refresh-cache` | Обновить кэш компонентов/эпиков/спринтов |
@@ -122,7 +122,7 @@ Wiki: {wikiUrl}
 | Режим | Описание | Структура |
 |-------|----------|-----------|
 | `draft full` | Полный черновик | Epic → BT → Story → AnalysisTask → DevTask |
-| `draft bt-story` | От существующего Epica | BT (если отсутствует) + Story + Subtasks |
+| `draft bt-story` | От существующего Epica | BT (если отсутствует) + Story + AnalysisTask + DevTask |
 | `draft story-subtasks` | От существующей Story | AnalysisTask + DevTask |
 
 ### Наследование полей (подзадачи)

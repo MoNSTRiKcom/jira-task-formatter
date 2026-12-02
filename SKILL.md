@@ -113,9 +113,9 @@ description: Создание задач в Jira через MCP Atlassian. Ко�
 ```
 Вопрос: Какой черновик создать?
 Опции:
-  1. draft full         → Полный (Epic → BT → Story → Subtasks)
+  1. draft full         → Полный (Epic → BT → Story → AnalysisTask + DevTask)
   2. draft bt-story     → От Epic: BT + Story
-  3. draft story-subtasks → От Story: подзадачи
+  3. draft story-subtasks → От Story: AnalysisTask + DevTask
 ```
 
 Агент ведёт интервью в чате для одиночных задач: задаёт вопросы по полям, проверяет форматы, показывает превью (Markdown + JSON) и создаёт задачу через `mcp-atlassian.jira_create_issue` после подтверждения пользователем. Для черновиков (draft full / bt-story / story-subtasks) вопросы по уровням не задаются — вместо этого предлагаются заглушки по умолчанию.
@@ -201,10 +201,11 @@ Wiki: {wikiUrl}
 
 ## ⚠️ Важно: Epic Link не проставляется автоматически
 
-В режиме `draft full` (Epic → BT → Story → Subtasks):
+В режиме `draft full` (Epic → BT → Story → **AnalysisTask + DevTask**):
 - Epic создаётся первым
 - BT и Story должны иметь `epicLink` на созданный Epic
 - **Однако `epicLink` НЕ проставляется автоматически** (ограничение batch-создания: ключ Epic неизвестен до создания)
+- В Story создаются **только две подзадачи**: AnalysisTask и DevTask
 
 В результатах создания выводится **предупреждение**:
 > ⚠️ Epic Link не проставлен. После создания задач укажите Epic вручную для: BT, Story.

@@ -87,7 +87,7 @@ cp -r jira-task-formatter .opencode/skill/
 | `/jira-task task` | 快速创建 Task (BT) |
 | `/jira-task bug` | 快速创建 Bug |
 | `/jira-task subtask` | 创建子任务（选择类型） |
-| `/jira-task draft full` | 完整分层草稿（Epic → BT → Story → Subtasks） |
+| `/jira-task draft full` | 完整分层草稿（Epic → BT → Story → AnalysisTask + DevTask） |
 | `/jira-task draft bt-story` | 从现有 Epic 创建 BT + Story |
 | `/jira-task draft story-subtasks` | 从现有 Story 创建子任务 |
 | `/jira-task validate` | 验证 JSON 任务 |
