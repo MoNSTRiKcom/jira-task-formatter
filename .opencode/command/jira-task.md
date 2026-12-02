@@ -63,8 +63,8 @@ arguments:
 ```
 Вопрос: Выберите тип подзадачи:
 Опции:
-  1. DevTask         → Разработка
-  2. AnalysisTask    → Аналитика
+  1. DevTask         → Задача на разработку
+  2. AnalysisTask    → Задача на анализ
   3. SubTask         → Подзадача
   4. TestingTask     → Тестирование
   5. DesignTask      → Дизайн
@@ -87,8 +87,8 @@ arguments:
 - **Epic** — `DRAFT: Инициатива`
 - **BT (Task)** — `DRAFT: Бизнес требование`
 - **Story** — `DRAFT: Часть истории инициативы`
-- **AnalysisTask** — `DRAFT: Аналитика`
-- **DevTask** — `DRAFT: приклад — задача на разработку`
+- **AnalysisTask** — `DRAFT: Задача на анализ`
+- **DevTask** — `DRAFT: Задача на разработку`
 - **TestingTask** — `DRAFT: Тестирование`
 - **DesignTask** — `DRAFT: Дизайн`
 - **Defect** — `DRAFT: Дефект`
