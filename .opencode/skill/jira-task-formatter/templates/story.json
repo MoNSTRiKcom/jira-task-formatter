@@ -1,0 +1,39 @@
+{
+  "type": "story",
+  "name": "Story",
+  "jiraIssueType": "Story",
+  "isParent": true,
+  "summary": {
+    "format": "{title}",
+    "guidelines": "1-5 слов, название декомпозированной задачи",
+    "examples": [
+      "Логин через email",
+      "Регистрация пользователя",
+      "Сброс пароля",
+      "Профиль пользователя"
+    ],
+    "validation": {
+      "minWords": 1,
+      "maxWords": 5,
+      "forbiddenPrefixes": ["D:", "F:", "B:", "Аналитика"]
+    }
+  },
+  "description": {
+    "required": true,
+    "template": "Wiki: {wikiUrl}\n\nКратко: {brief}",
+    "placeholders": {
+      "wikiUrl": "Ссылка на страницу в Wiki/Confluence",
+      "brief": "Краткое описание пользовательской истории"
+    }
+  },
+  "fields": {
+    "epicLink": { "required": true, "source": "mcp_search", "jql": "issuetype = Epic AND project = {projectKey}" },
+    "component": { "required": true, "source": "config_cache" },
+    "sprint": { "required": true, "source": "config_cache" }
+  },
+  "mcp": {
+    "createTool": "jira_create_issue",
+    "searchTool": "jira_search",
+    "searchJql": "issuetype = Story AND project = {projectKey}"
+  }
+}

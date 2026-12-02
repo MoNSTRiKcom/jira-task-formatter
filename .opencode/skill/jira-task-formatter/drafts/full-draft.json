@@ -1,0 +1,91 @@
+{
+  "name": "Full Draft",
+  "description": "Полный черновик: Epic + BT + Story + AnalysisTask + DevTask",
+  "hierarchy": [
+    {
+      "level": 1,
+      "type": "epic",
+      "key": "epic",
+      "summary": {
+        "source": "user_input",
+        "prompt": "Название Epic (2-3 слова, основная цель):",
+        "placeholder": "Авторизация пользователей"
+      },
+      "fields": {
+        "component": { "source": "user_select", "prompt": "Компонент:" },
+        "sprint": { "source": "user_select", "prompt": "Спринт:" }
+      }
+    },
+    {
+      "level": 2,
+      "type": "task",
+      "key": "bt",
+      "summary": {
+        "source": "user_input_optional",
+        "prompt": "Название BT (Enter для дефолта 'D: {epic_goal} - Инфраструктура'):",
+        "defaultTemplate": "D: {epic_goal} - Инфраструктура",
+        "placeholder": "D: core - Инфраструктура"
+      },
+      "fields": {
+        "component": { "source": "inherit", "from": "epic" },
+        "sprint": { "source": "inherit", "from": "epic" },
+        "epicLink": { "source": "placeholder", "ref": "{{EPIC_KEY}}" }
+      },
+      "condition": "always"
+    },
+    {
+      "level": 2,
+      "type": "story",
+      "key": "story",
+      "summary": {
+        "source": "user_input",
+        "prompt": "Название Story (1-5 слов):",
+        "placeholder": "Логин через email"
+      },
+      "fields": {
+        "component": { "source": "inherit", "from": "epic" },
+        "sprint": { "source": "inherit", "from": "epic" },
+        "epicLink": { "source": "placeholder", "ref": "{{EPIC_KEY}}" }
+      }
+    },
+    {
+      "level": 3,
+      "type": "analysistask",
+      "key": "analysis",
+      "parent": "story",
+      "summary": {
+        "source": "user_input_optional",
+        "prompt": "AnalysisTask (Enter для дефолта 'Аналитика: разобраться с требованиями'):",
+        "defaultTemplate": "Аналитика: разобраться с требованиями",
+        "placeholder": "Аналитика: разобраться с OAuth провайдерами"
+      },
+      "fields": {
+        "component": { "source": "inherit", "from": "story" },
+        "sprint": { "source": "inherit", "from": "story" },
+        "parent": { "source": "placeholder", "ref": "{{STORY_KEY}}" }
+      }
+    },
+    {
+      "level": 3,
+      "type": "devtask",
+      "key": "dev",
+      "parent": "story",
+      "summary": {
+        "source": "user_input_optional",
+        "prompt": "DevTask (Enter для дефолта 'D: реализовать {story_name}'):",
+        "defaultTemplate": "D: реализовать {story_name}",
+        "placeholder": "D: реализовать логин через email"
+      },
+      "fields": {
+        "component": { "source": "inherit", "from": "story" },
+        "sprint": { "source": "inherit", "from": "story" },
+        "parent": { "source": "placeholder", "ref": "{{STORY_KEY}}" }
+      }
+    }
+  ],
+  "batchCreate": true,
+  "validation": {
+    "preCheck": "validate_only: true",
+    "requiredFields": ["projectKey"]
+  }
+}

@@ -25,7 +25,7 @@
 #### 方式 1：NPX 从 GitHub（推荐，始终获取最新版本）
 
 ```bash
-# 全局安装到 ~/.config/opencode/skill/
+# 全局安装到 ~/.config/opencode/skills/
 npx github:MoNSTRiKcom/jira-task-formatter install
 
 # 项目本地安装到 .opencode/skill/
@@ -38,7 +38,7 @@ npx github:MoNSTRiKcom/jira-task-formatter uninstall
 #### 方式 2：NPX 从 npm（发布后）
 
 ```bash
-# 全局安装到 ~/.config/opencode/skill/
+# 全局安装到 ~/.config/opencode/skills/
 npx @aloha_kaptoxa/jira-task-formatter install
 
 # 项目本地安装到 .opencode/skill/
@@ -52,7 +52,7 @@ npx @aloha_kaptoxa/jira-task-formatter uninstall
 
 ```bash
 # 全局安装（推荐）
-cp -r jira-task-formatter ~/.config/opencode/skill/
+cp -r jira-task-formatter ~/.config/opencode/skills/
 
 # 项目本地安装
 cp -r jira-task-formatter .opencode/skill/

@@ -1,0 +1,34 @@
+{
+  "type": "testingtask",
+  "name": "TestingTask",
+  "jiraIssueType": "Subtask",
+  "isParent": false,
+  "summary": {
+    "format": "{what}",
+    "guidelines": "Свободный формат, отвечает на 'Что сделать?' — что тестировать",
+    "examples": [
+      "Проверить регресс авторизации",
+      "Протестировать форму регистрации",
+      "Смок-тест после деплоя",
+      "Проверить адаптивность на мобильном"
+    ],
+    "validation": {
+      "minLength": 3
+    }
+  },
+  "description": {
+    "required": false,
+    "template": "",
+    "placeholders": {}
+  },
+  "fields": {
+    "parent": { "required": true, "source": "mcp_search", "jql": "issuetype in (Story, Bug) AND project = {projectKey}" },
+    "component": { "required": true, "source": "inherit_parent" },
+    "sprint": { "required": true, "source": "inherit_parent" }
+  },
+  "mcp": {
+    "createTool": "jira_create_issue",
+    "searchTool": "jira_search",
+    "searchJql": "issuetype = Subtask AND project = {projectKey}"
+  }
+}

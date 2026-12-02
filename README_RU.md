@@ -25,7 +25,7 @@ OpenCode навык для создания Jira задач с правильн�
 #### Вариант 1: NPX из GitHub (рекомендуется, всегда актуальная версия)
 
 ```bash
-# Глобальная установка в ~/.config/opencode/skill/
+# Глобальная установка в ~/.config/opencode/skills/
 npx github:MoNSTRiKcom/jira-task-formatter install
 
 # Локальная установка в проекте в .opencode/skill/
@@ -38,7 +38,7 @@ npx github:MoNSTRiKcom/jira-task-formatter uninstall
 #### Вариант 2: NPX из npm (после публикации)
 
 ```bash
-# Глобальная установка в ~/.config/opencode/skill/
+# Глобальная установка в ~/.config/opencode/skills/
 npx @aloha_kaptoxa/jira-task-formatter install
 
 # Локальная установка в проекте в .opencode/skill/
@@ -52,7 +52,7 @@ npx @aloha_kaptoxa/jira-task-formatter uninstall
 
 ```bash
 # Глобальная установка (рекомендуется)
-cp -r jira-task-formatter ~/.config/opencode/skill/
+cp -r jira-task-formatter ~/.config/opencode/skills/
 
 # Локальная установка в проекте
 cp -r jira-task-formatter .opencode/skill/

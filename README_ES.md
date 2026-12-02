@@ -25,7 +25,7 @@ Una skill de OpenCode para crear issues de Jira con formato correcto, validació
 #### Opción 1: NPX desde GitHub (recomendada, siempre la última versión)
 
 ```bash
-# Instalación global en ~/.config/opencode/skill/
+# Instalación global en ~/.config/opencode/skills/
 npx github:MoNSTRiKcom/jira-task-formatter install
 
 # Instalación local en proyecto en .opencode/skill/
@@ -38,7 +38,7 @@ npx github:MoNSTRiKcom/jira-task-formatter uninstall
 #### Opción 2: NPX desde npm (después de publicar)
 
 ```bash
-# Instalación global en ~/.config/opencode/skill/
+# Instalación global en ~/.config/opencode/skills/
 npx @aloha_kaptoxa/jira-task-formatter install
 
 # Instalación локальная в проекте в .opencode/skill/
@@ -52,7 +52,7 @@ npx @aloha_kaptoxa/jira-task-formatter uninstall
 
 ```bash
 # Instalación global (recomendada)
-cp -r jira-task-formatter ~/.config/opencode/skill/
+cp -r jira-task-formatter ~/.config/opencode/skills/
 
 # Instalación local en proyecto
 cp -r jira-task-formatter .opencode/skill/

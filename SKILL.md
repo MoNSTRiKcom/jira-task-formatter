@@ -29,7 +29,7 @@ Creates Jira issues with proper formatting, validation, and MCP Atlassian integr
 
 ```bash
 # Clone or copy to your OpenCode skills directory
-cp -r jira-task-formatter ~/.config/opencode/skill/
+cp -r jira-task-formatter ~/.config/opencode/skills/
 
 # Or for project-local installation
 cp -r jira-task-formatter .opencode/skill/
@@ -226,7 +226,7 @@ Project: PROJ
 
 Для интеграции с OpenCode в `.opencode/command/jira-task.md` (или через SKILL.md) настройте запуск:
 ```bash
-npx tsx ~/.config/opencode/skill/jira-task-formatter/scripts/cli.ts $ARGS
+npx tsx ~/.config/opencode/skills/jira-task-formatter/scripts/cli.ts $ARGS
 ```
 
 ## Error Handling
