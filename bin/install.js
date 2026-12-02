@@ -141,7 +141,7 @@ try {
     case '--help':
     case '-h':
       console.log(`
-Usage: npx @monstrikcom/jira-task-formatter [command] [target-dir]
+Usage: npx @aloha_kaptoxa/jira-task-formatter [command] [target-dir]
 
 Commands:
   install [dir]     Install skill to OpenCode (default: auto-detect)
@@ -149,9 +149,9 @@ Commands:
   --help, -h        Show this help
 
 Examples:
-  npx @monstrikcom/jira-task-formatter install
-  npx @monstrikcom/jira-task-formatter install ~/.config/opencode/skill
-  npx @monstrikcom/jira-task-formatter uninstall
+  npx @aloha_kaptoxa/jira-task-formatter install
+  npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skill
+  npx @aloha_kaptoxa/jira-task-formatter uninstall
       `);
       break;
     default:
