@@ -53,14 +53,46 @@ cp -r jira-task-formatter .opencode/skill/
 
 Reiniciar OpenCode después de la instalación.
 
-### Configuración
+### Configuración (interactiva, en el chat)
 
-En la primera ejecución, la skill preguntará:
+En la primera ejecución de `/jira-task`, el agente verifica `.jira-config.json` en la raíz del proyecto:
 
-- `project_key` — La clave de tu proyecto Jira (ej. `PROJ`, `DEV`, `ACV2`)
-- `board_id` — Opcional, para selección de sprints (encuentra en URL de Board Settings: `boardId=123`)
+- **El archivo no existe** — se inicia la configuración completa paso a paso mediante diálogo en el chat.
+- **El archivo existe y tiene `projectKey`** — se omite la configuración.
+- **Reconfiguración completa** — `/jira-task config`.
 
-La configuración se guarda en `.jira-config.json` en la raíz del proyecto.
+### Pasos de configuración:
+
+1. **Idioma de la interfaz** — selección: Español / English / Русский / 中文 / Auto (según idioma del chat)
+2. **Proyecto Jira** — ingreso de la clave del proyecto (PROJ, DEV, ACV2...), verificación vía MCP
+3. **Board ID** (opcional) — para acceso a sprints, se obtiene de la URL del board
+4. **Tipos de issues** — **carga automática desde Jira** vía `jira_get_create_fields`:
+   - Tipos padre (Standard): Epic, Story, Task, Bug, personalizados
+   - Tipos subtask (Sub-task): Sub-task, DevTask, AnalysisTask, TestingTask, personalizados
+   - El usuario confirma o ingresa manualmente
+5. **Componente por defecto** (opcional) — texto libre, se añade automáticamente a los issues creados
+6. **Caché** — se carga automáticamente en segundo plano (componentes, épicos, sprints)
+
+### Estructura de `.jira-config.json`:
+
+```json
+{
+  "projectKey": "PROJ",
+  "boardId": "123",
+  "language": "es",
+  "defaultComponent": "Backend",
+  "issueTypes": {
+    "parent": ["Epic", "Story", "Task", "Bug"],
+    "subtask": ["Sub-task", "DevTask", "AnalysisTask", "TestingTask"]
+  },
+  "cachedComponents": [...],
+  "cachedEpics": [...],
+  "cachedSprints": [...],
+  "configVersion": 2
+}
+```
+
+**Característica clave:** los tipos de issues se cargan dinámicamente desde tu proyecto Jira — sin hardcodeo. Los tipos personalizados (DevTask, AnalysisTask, etc.) se detectan automáticamente.
 
 ### Uso
 

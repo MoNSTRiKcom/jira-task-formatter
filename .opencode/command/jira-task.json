@@ -9,7 +9,7 @@
     },
     {
       "name": "subcommand",
-      "description": "Subcommand for draft (full, bt-story, story-subtasks)",
+      "description": "Subcommand for draft (full, bt-story, story-subtasks) or config action (reset)",
       "required": false
     }
   ]

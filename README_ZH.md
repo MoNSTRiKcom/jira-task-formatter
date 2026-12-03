@@ -53,14 +53,46 @@ cp -r jira-task-formatter .opencode/skill/
 
 安装后重启 OpenCode。
 
-### 配置
+### 配置（交互式，在聊天中）
 
-首次运行时，技能会提示：
+首次运行 `/jira-task` 时，代理会检查项目根目录下的 `.jira-config.json`：
 
-- `project_key` - 您的 Jira 项目键（如 `PROJ`、`DEV`、`ACV2`）
-- `board_id` - 可选，用于冲刺选择（在 Board Settings URL 中找到：`boardId=123`）
+- **文件不存在** — 启动完整的分步配置，通过聊天对话进行。
+- **文件存在且填有 `projectKey`** — 跳过配置。
+- **完全重新配置** — `/jira-task config`。
 
-配置保存到项目根目录的 `.jira-config.json`。
+### 配置步骤：
+
+1. **界面语言** — 选择：中文 / English / Русский / Español / 自动（按聊天语言检测）
+2. **Jira 项目** — 输入项目键（PROJ, DEV, ACV2...），通过 MCP 验证
+3. **Board ID**（可选） — 用于冲刺访问，从看板 URL 中获取
+4. **问题类型** — **通过 `jira_get_create_fields` 自动从 Jira 加载**：
+   - 父级类型：Epic, Story, Task, Bug, 自定义类型
+   - 子任务类型：Sub-task, DevTask, AnalysisTask, TestingTask, 自定义类型
+   - 用户确认或手动输入
+5. **默认组件**（可选） — 自由文本输入，自动添加到创建的问题中
+6. **缓存** — 后台自动加载（组件、史诗、冲刺）
+
+### `.jira-config.json` 结构：
+
+```json
+{
+  "projectKey": "PROJ",
+  "boardId": "123",
+  "language": "zh",
+  "defaultComponent": "Backend",
+  "issueTypes": {
+    "parent": ["Epic", "Story", "Task", "Bug"],
+    "subtask": ["Sub-task", "DevTask", "AnalysisTask", "TestingTask"]
+  },
+  "cachedComponents": [...],
+  "cachedEpics": [...],
+  "cachedSprints": [...],
+  "configVersion": 2
+}
+```
+
+**关键特性：** 问题类型从您的 Jira 项目动态加载 — 无硬编码。自定义问题类型（DevTask, AnalysisTask 等）自动检测。
 
 ### 使用
 

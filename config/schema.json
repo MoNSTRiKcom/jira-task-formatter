@@ -13,6 +13,35 @@
       "type": "string",
       "description": "Jira board ID for sprint access (optional, found in Board Settings URL)"
     },
+    "language": {
+      "type": "string",
+      "enum": ["ru", "en", "zh", "es", "auto"],
+      "default": "auto",
+      "description": "Interface language (auto = detect from chat language)"
+    },
+    "defaultComponent": {
+      "type": "string",
+      "description": "Default component name (free-text, optional). If set, auto-added to created issues. If empty, prompted during creation."
+    },
+    "issueTypes": {
+      "type": "object",
+      "required": ["parent", "subtask"],
+      "properties": {
+        "parent": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Standard Issue Types (parent issue types): Epic, Story, Task, Bug, and custom types"
+        },
+        "subtask": {
+          "type": "array",
+          "items": { "type": "string" },
+          "minItems": 1,
+          "description": "Sub-task Issue Types: Sub-task, DevTask, AnalysisTask, TestingTask, and custom sub-task types"
+        }
+      },
+      "description": "Jira issue type names discovered from the project. Loaded dynamically from Jira or configured manually."
+    },
     "cachedComponents": {
       "type": "array",
       "items": {
@@ -88,22 +117,10 @@
         }
       }
     },
-    "issueTypeMapping": {
-      "type": "object",
-      "required": ["epic", "story", "task", "bug", "devtask", "analysistask", "subtask", "testingtask", "designtask", "defect"],
-      "properties": {
-        "epic": { "type": "string", "default": "Epic" },
-        "story": { "type": "string", "default": "Story" },
-        "task": { "type": "string", "default": "Task" },
-        "bug": { "type": "string", "default": "Bug" },
-        "devtask": { "type": "string", "default": "Subtask" },
-        "analysistask": { "type": "string", "default": "Subtask" },
-        "subtask": { "type": "string", "default": "Subtask" },
-        "testingtask": { "type": "string", "default": "Subtask" },
-        "designtask": { "type": "string", "default": "Subtask" },
-        "defect": { "type": "string", "default": "Subtask" }
-      },
-      "description": "Mapping from skill type names to Jira issue type names"
+    "configVersion": {
+      "type": "integer",
+      "default": 2,
+      "description": "Configuration schema version"
     }
   },
   "additionalProperties": false
