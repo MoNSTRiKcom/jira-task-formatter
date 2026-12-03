@@ -120,9 +120,10 @@ cp -r jira-task-formatter .opencode/skill/
 | `/jira-task task` | 快速创建 Task (BT) |
 | `/jira-task bug` | 快速创建 Bug |
 | `/jira-task subtask` | 创建子任务（选择类型） |
-| `/jira-task draft full` | 完整分层草稿（Epic → BT → Story → AnalysisTask + DevTask） |
-| `/jira-task draft bt-story` | 从现有 Epic 创建 BT + Story |
-| `/jira-task draft story-subtasks` | 从现有 Story 创建子任务 |
+| `/jira-task draft epic` | 创建草稿 Epic |
+| `/jira-task draft story` | 在现有 Epic 下创建 Story |
+| `/jira-task draft full` | 完整草稿：Epic → BT → Story → 子任务 (分析 + 开发) |
+| `/jira-task draft bt-story` | BT + Story 在现有 Epic 下 + 子任务 |
 | `/jira-task validate` | 验证 JSON 任务 |
 | `/jira-task preview` | 预览，不在 Jira 中创建 |
 | `/jira-task refresh-cache` | 刷新组件/史诗/冲刺缓存 |
@@ -157,11 +158,10 @@ cp -r jira-task-formatter .opencode/skill/
 - `devtask.json`, `analysistask.json`, `subtask.json`
 - `testingtask.json`, `designtask.json`, `defect.json`
 
-`drafts/` 中的 3 个草稿模板：
+`drafts/` 中的 2 个草稿模板：
 
-- `full-draft.json`
-- `partial-bt-story.json`
-- `partial-story-subtasks.json`
+- `full-draft.json` — 完整草稿（Epic → BT → Story → 子任务）
+- `bt-story-draft.json` — BT + Story 在现有 Epic 下 + 子任务
 
 ### 翻译
 

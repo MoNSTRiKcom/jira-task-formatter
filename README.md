@@ -44,6 +44,25 @@ cp -r jira-task-formatter .opencode/skill/
 /jira-task — интерактивное меню (Epic, Story, Task, Bug, подзадача, черновики, конфиг, кэш)
 ```
 
+### Быстрые команды
+
+| Команда | Описание |
+|---------|----------|
+| `/jira-task` | Главное интерактивное меню |
+| `/jira-task config` | Настройка/переконфигурация проекта |
+| `/jira-task epic` | Быстрое создание Epic |
+| `/jira-task story` | Быстрое создание Story |
+| `/jira-task task` | Быстрое создание Task (BT) |
+| `/jira-task bug` | Быстрое создание Bug |
+| `/jira-task subtask` | Создание подзадачи с выбором типа |
+| `/jira-task draft epic` | Создать драфтовый Epic |
+| `/jira-task draft story` | Создать Историю под существующим Epic |
+| `/jira-task draft full` | Полный черновик: Epic → BT → Story → Подзадачи |
+| `/jira-task draft bt-story` | BT + Story под существующим Epic + Подзадачи |
+| `/jira-task validate` | Валидация JSON задачи |
+| `/jira-task preview` | Превью без создания в Jira |
+| `/jira-task refresh-cache` | Обновить кэш компонентов/эпиков/спринтов |
+
 ## Требования
 
 - OpenCode с настроенным **MCP Atlassian** (`mcp-atlassian.jira_*`).

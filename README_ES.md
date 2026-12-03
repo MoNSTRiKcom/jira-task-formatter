@@ -120,9 +120,10 @@ Ejecuta `/jira-task` sin argumentos para el menú principal. Se te pedirá:
 | `/jira-task task` | Crear Task (BT) rápidamente |
 | `/jira-task bug` | Crear Bug rápidamente |
 | `/jira-task subtask` | Crear SubTask (selección de tipo) |
-| `/jira-task draft full` | Draft jerárquico completo (Epic → BT → Story → AnalysisTask + DevTask) |
-| `/jira-task draft bt-story` | Draft BT + Story desde Epic existente |
-| `/jira-task draft story-subtasks` | Draft Subtasks (AnalysisTask + DevTask) desde Story existente |
+| `/jira-task draft epic` | Crear Epic de borrador |
+| `/jira-task draft story` | Crear Story bajo Epic existente |
+| `/jira-task draft full` | Borrador completo: Epic → BT → Story → Subtareas (Análisis + Desarrollo) |
+| `/jira-task draft bt-story` | BT + Story bajo Epic existente + Subtareas |
 | `/jira-task validate` | Validar JSON de issue |
 | `/jira-task preview` | Vista previa sin crear en Jira |
 | `/jira-task refresh-cache` | Actualizar caché de componentes/épicos/sprints |
@@ -165,11 +166,10 @@ Cada comando produce:
 - `devtask.json`, `analysistask.json`, `subtask.json`
 - `testingtask.json`, `designtask.json`, `defect.json`
 
-3 plantillas de drafts en `drafts/`:
+2 plantillas de drafts en `drafts/`:
 
-- `full-draft.json`
-- `partial-bt-story.json`
-- `partial-story-subtasks.json`
+- `full-draft.json` — borrador completo (Epic → BT → Story → Subtareas)
+- `bt-story-draft.json` — BT + Story bajo Epic existente + Subtareas
 
 ### Traducciones
 

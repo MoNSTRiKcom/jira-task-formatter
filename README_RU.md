@@ -120,9 +120,10 @@ cp -r jira-task-formatter .opencode/skill/
 | `/jira-task task` | Быстрое создание Task (BT) |
 | `/jira-task bug` | Быстрое создание Bug |
 | `/jira-task subtask` | Создание подзадачи с выбором типа |
-| `/jira-task draft full` | Полный иерархический черновик (Epic → BT → Story → AnalysisTask + DevTask) |
-| `/jira-task draft bt-story` | Черновик BT + Story от существующего Epica |
-| `/jira-task draft story-subtasks` | Черновик подзадач (AnalysisTask + DevTask) от существующей Story |
+| `/jira-task draft epic` | Создать драфтовый Epic |
+| `/jira-task draft story` | Создать Историю под существующим Epic |
+| `/jira-task draft full` | Полный черновик: Epic → BT → Story → Подзадачи (Анализ + Разработка) |
+| `/jira-task draft bt-story` | BT + Story под существующим Epic + Подзадачи |
 | `/jira-task validate` | Валидация JSON задачи |
 | `/jira-task preview` | Превью без создания в Jira |
 | `/jira-task refresh-cache` | Обновить кэш компонентов/эпиков/спринтов |
@@ -154,9 +155,10 @@ Wiki: {wikiUrl}
 
 | Режим | Описание | Структура |
 |-------|----------|-----------|
-| `draft full` | Полный черновик | Epic → BT → Story → AnalysisTask → DevTask |
-| `draft bt-story` | От существующего Epica | BT (если отсутствует) + Story + AnalysisTask + DevTask |
-| `draft story-subtasks` | От существующей Story | AnalysisTask + DevTask |
+| `draft epic` | Драйфовый Epic | Epic |
+| `draft story` | История под Epic | Story (с epicLink на указанный Epic) |
+| `draft full` | Полный черновик | Epic → BT → Story → Подзадачи (Анализ + Разработка) |
+| `draft bt-story` | BT + Story под Epic | BT + Story + Issue Link + Подзадачи (Анализ + Разработка) |
 
 ### Наследование полей (подзадачи)
 
@@ -181,10 +183,9 @@ Wiki: {wikiUrl}
 - `devtask.json`, `analysistask.json`, `subtask.json`
 - `testingtask.json`, `designtask.json`, `defect.json`
 
-3 шаблона черновиков в `drafts/`:
-- `full-draft.json`
-- `partial-bt-story.json`
-- `partial-story-subtasks.json`
+2 шаблона черновиков в `drafts/`:
+- `full-draft.json` — полный черновик (Epic → BT → Story → Подзадачи)
+- `bt-story-draft.json` — BT + Story под существующим Epic + Подзадачи
 
 ### Переводы
 
