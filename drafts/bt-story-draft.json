@@ -8,8 +8,8 @@
       "key": "epic",
       "summary": {
         "source": "user_input",
-        "prompt": "Ключ существующего Epic (например, DTRND-12345):",
-        "placeholder": "DTRND-12345",
+        "prompt": "Ключ существующего Epic (например, AKDT-12345):",
+        "placeholder": "AKDT-12345",
         "validation": "epic_exists"
       }
     },

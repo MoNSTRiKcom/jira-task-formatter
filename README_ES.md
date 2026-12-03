@@ -78,10 +78,10 @@ En la primera ejecución de `/jira-task`, el agente verifica `.jira-config.json`
 
 ```json
 {
-  "projectKey": "DTRND",
+  "projectKey": "AKDT",
   "boardId": "1492",
   "language": "ru",
-  "defaultComponent": "DOM.INSIDER",
+  "defaultComponent": "ALOHA.KAPTOXA",
   "issueTypes": {
     "parent": ["Epic", "История", "Задача", "Ошибка", "Бизнес-требование", "Разработка", "DevOps", "Задача ИБ", "Архитектура"],
     "subtask": ["Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"]

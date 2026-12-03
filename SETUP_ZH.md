@@ -234,7 +234,7 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 1. 运行 `/jira-task`
 2. 选择 **3. config** → **配置项目**
 3. 完成 6 步向导：
-   - **Project Key** — Jira 项目键 (如 `DTRND`, `PROJ`, `DEV`)
+   - **Project Key** — Jira 项目键 (如 `AKDT`, `PROJ`, `DEV`)
    - **Board ID** — 看板 ID (可选，在 Board Settings URL 中找到)
    - **Language** — 界面语言 (ru/en/zh/es/auto)
    - **Default Component** — 默认组件 (可选，自由文本)
@@ -245,10 +245,10 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 
 ```json
 {
-  "projectKey": "DTRND",
+  "projectKey": "AKDT",
   "boardId": "123",
   "language": "ru",
-  "defaultComponent": "DOM.INSIDER",
+  "defaultComponent": "ALOHA.KAPTOXA",
   "issueTypes": {
     "parent": ["Epic", "История", "Задача", "Ошибка", "Бизнес-требование", "Разработка", "DevOps", "Задача ИБ", "Архитектура"],
     "subtask": ["Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Зада任务 на разработку"]

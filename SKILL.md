@@ -229,7 +229,7 @@ description: Создание задач в Jira через MCP Atlassian. Ко�
 
 **Драфтовый Epic (epic)** — создаёт Epic с дефолтным заголовком `DRAFT: Инициатива` и описанием-шаблоном (Wiki + Кратко). Пользователь может принять дефолт или ввести своё.
 
-**История под Epic (story)** — агент запрашивает ключ существующего Epic (например, `DTRND-12345`), затем создаёт Story с дефолтным заголовком `DRAFT: Часть истории инициативы` и `epicLink` на указанный Epic. Пользователь может принять дефолт или ввести своё.
+**История под Epic (story)** — агент запрашивает ключ существующего Epic (например, `AKDT-12345`), затем создаёт Story с дефолтным заголовком `DRAFT: Часть истории инициативы` и `epicLink` на указанный Epic. Пользователь может принять дефолт или ввести своё.
 
 **Полный черновик (full)** — создаёт полную иерархию:
 1. **Epic** — `DRAFT: Инициатива`
@@ -247,7 +247,7 @@ description: Создание задач в Jira через MCP Atlassian. Ко�
 5. **Подзадача "Задача на анализ"** — под Story
 6. **Подзадача "Задача на разработку"** — под Story
 
-> **Важно:** Подзадачи создаются через `additional_fields` как JSON-строка с `parent`. Формат: `additional_fields: '{"parent": "DTRND-12345"}'`, `issue_type` = точное название из `issueTypes.subtask` (например, "Задача на анализ", "Задача на разработку"). Работает для всех Sub-task типов.
+> **Важно:** Подзадачи создаются через `additional_fields` как JSON-строка с `parent`. Формат: `additional_fields: '{"parent": "AKDT-12345"}'`, `issue_type` = точное название из `issueTypes.subtask` (например, "Задача на анализ", "Задача на разработку"). Работает для всех Sub-task типов.
 
 ---
 
@@ -293,12 +293,12 @@ description: Создание задач в Jira через MCP Atlassian. Ко�
 
 ```js
 jira_create_issue({
-  project_key: "DTRND",
+  project_key: "AKDT",
   issue_type: "Subtask",        // точное английское название типа (не локализованное!)
   summary: "Текст подзадачи",
   description: "Описание...",
-  components: "DOM.INSIDER",
-  additional_fields: '{"parent": "DTRND-2032"}'  // JSON-строка с ключом родителя
+  components: "ALOHA.KAPTOXA",
+  additional_fields: '{"parent": "AKDT-2032"}'  // JSON-строка с ключом родителя
 })
 ```
 
@@ -416,7 +416,7 @@ Wiki: {wikiUrl}
 ## ⚠️ Важно: Epic Link проставляется автоматически
 
 В режиме `draft story`:
-- Пользователь указывает ключ существующего Epic (например, `DTRND-12345`)
+- Пользователь указывает ключ существующего Epic (например, `AKDT-12345`)
 - Агент создаёт Story с `epicLink` на указанный Epic через `jira_create_issue`
 - Ключ Epic известен до создания, поэтому `epicLink` проставляется **автоматически**
 
@@ -426,12 +426,12 @@ Wiki: {wikiUrl}
 
 ```js
 jira_create_issue({
-  project_key: "DTRND",
+  project_key: "AKDT",
   issue_type: "Подзадача",        // точное название из issueTypes.subtask конфига
   summary: "Текст подзадачи",
   description: "Описание...",
-  components: "DOM.INSIDER",
-  additional_fields: '{"parent": "DTRND-2032"}'  // JSON-строка с ключом родителя
+  components: "ALOHA.KAPTOXA",
+  additional_fields: '{"parent": "AKDT-2032"}'  // JSON-строка с ключом родителя
 })
 ```
 
@@ -448,7 +448,7 @@ jira_create_issue({
 ### Как создавать подзадачи через MCP:
 
 1. `issue_type` — точное локализованное название из `issueTypes.subtask` (например: "Подзадача", "Дефект", "Задача на анализ", "Задача на разработку", "Задача на тестирование", "Задача на дизайн")
-2. `additional_fields` — **JSON-строка** (не объект!) с полем `parent`: `'{"parent": "DTRND-12345"}'`
+2. `additional_fields` — **JSON-строка** (не объект!) с полем `parent`: `'{"parent": "AKDT-12345"}'`
 3. Остальные поля — как обычно (`summary`, `description`, `components`, `sprint`)
 
 ### Меню создания подзадач:
@@ -522,11 +522,11 @@ jira_create_issue({
 
 | # | Ключ задачи | Название (Summary) | Тип | Ссылка |
 |---|-------------|-------------------|-----|--------|
-| 1 | DTRND-12345 | DRAFT: Инициатива | Epic | https://jira.example.com/browse/DTRND-12345 |
-| 2 | DTRND-12346 | DRAFT: Бизнес требование | Task | https://jira.example.com/browse/DTRND-12346 |
-| 3 | DTRND-12347 | DRAFT: Часть истории инициативы | Story | https://jira.example.com/browse/DTRND-12347 |
-| 4 | DTRND-12348 | DRAFT: Задача на анализ | AnalysisTask | https://jira.example.com/browse/DTRND-12348 |
-| 5 | DTRND-12349 | DRAFT: Задача на разработку | DevTask | https://jira.example.com/browse/DTRND-12349 |
+| 1 | AKDT-12345 | DRAFT: Инициатива | Epic | https://jira.example.com/browse/AKDT-12345 |
+| 2 | AKDT-12346 | DRAFT: Бизнес требование | Task | https://jira.example.com/browse/AKDT-12346 |
+| 3 | AKDT-12347 | DRAFT: Часть истории инициативы | Story | https://jira.example.com/browse/AKDT-12347 |
+| 4 | AKDT-12348 | DRAFT: Задача на анализ | AnalysisTask | https://jira.example.com/browse/AKDT-12348 |
+| 5 | AKDT-12349 | DRAFT: Задача на разработку | DevTask | https://jira.example.com/browse/AKDT-12349 |
 
 Всего: 5 задач
 ```

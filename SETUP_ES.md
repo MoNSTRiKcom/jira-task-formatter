@@ -234,7 +234,7 @@ Tras instalar skill y MCP:
 1. Ejecutar `/jira-task`
 2. Elegir **3. config** → **Configurar proyecto**
 3. Asistente de 6 pasos:
-   - **Project Key** — clave proyecto Jira (ej. `DTRND`, `PROJ`, `DEV`)
+   - **Project Key** — clave proyecto Jira (ej. `AKDT`, `PROJ`, `DEV`)
    - **Board ID** — ID tablero para sprints (opcional, en URL Board Settings)
    - **Language** — idioma UI (ru/en/zh/es/auto)
    - **Default Component** — componente por defecto (opcional, texto libre)
@@ -245,10 +245,10 @@ Tras instalar skill y MCP:
 
 ```json
 {
-  "projectKey": "DTRND",
+  "projectKey": "AKDT",
   "boardId": "123",
   "language": "ru",
-  "defaultComponent": "DOM.INSIDER",
+  "defaultComponent": "ALOHA.KAPTOXA",
   "issueTypes": {
     "parent": ["Epic", "Historia", "Tarea", "Error", "Requisito de negocio", "Desarrollo", "DevOps", "Tarea de seguridad", "Arquitectura"],
     "subtask": ["Subtarea", "Defecto", "Tarea de prueba", "Tarea de diseño", "Tarea de análisis", "Tarea de desarrollo"]

@@ -234,7 +234,7 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 1. Запустите `/jira-task`
 2. Выберите **3. config** → **Настроить проект**
 3. Пройдёт 6-шаговый мастер:
-   - **Project Key** — ключ проекта Jira (например, `DTRND`, `PROJ`, `DEV`)
+   - **Project Key** — ключ проекта Jira (например, `AKDT`, `PROJ`, `DEV`)
    - **Board ID** — ID доски для спринтов (опционально, найдите в URL Board Settings)
    - **Language** — язык интерфейса (ru/en/zh/es/auto)
    - **Default Component** — компонент по умолчанию (опционально, свободный текст)
@@ -245,10 +245,10 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 
 ```json
 {
-  "projectKey": "DTRND",
+  "projectKey": "AKDT",
   "boardId": "123",
   "language": "ru",
-  "defaultComponent": "DOM.INSIDER",
+  "defaultComponent": "ALOHA.KAPTOXA",
   "issueTypes": {
     "parent": ["Epic", "История", "Задача", "Ошибка", "Бизнес-требование", "Разработка", "DevOps", "Задача ИБ", "Архитектура"],
     "subtask": ["Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"]
