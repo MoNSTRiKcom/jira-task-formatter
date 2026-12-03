@@ -1,30 +1,32 @@
 {
   "name": "Full Draft",
-  "description": "Полный черновик: Epic + BT + Story + AnalysisTask + DevTask",
+  "description": "Полный черновик: Epic → BT → Story → Подзадачи (Анализ + Разработка)",
   "hierarchy": [
     {
       "level": 1,
       "type": "epic",
       "key": "epic",
+      "issueType": "Epic",
       "summary": {
         "source": "user_input",
         "prompt": "Название Epic (2-3 слова, основная цель):",
-        "placeholder": "Авторизация пользователей"
+        "placeholder": "Авторизация пользователей",
+        "default": "DRAFT: Инициатива"
       },
       "fields": {
-        "component": { "source": "user_select", "prompt": "Компонент:" },
+        "component": { "source": "default_component" },
         "sprint": { "source": "user_select", "prompt": "Спринт:" }
       }
     },
     {
       "level": 2,
-      "type": "task",
+      "type": "business_requirement",
       "key": "bt",
+      "issueType": "Бизнес-требование",
       "summary": {
         "source": "user_input_optional",
-        "prompt": "Название BT (Enter для дефолта 'D: {epic_goal} - Инфраструктура'):",
-        "defaultTemplate": "D: {epic_goal} - Инфраструктура",
-        "placeholder": "D: core - Инфраструктура"
+        "prompt": "Название BT (Enter для дефолта):",
+        "default": "DRAFT: БТ"
       },
       "fields": {
         "component": { "source": "inherit", "from": "epic" },
@@ -37,10 +39,12 @@
       "level": 2,
       "type": "story",
       "key": "story",
+      "issueType": "История",
       "summary": {
         "source": "user_input",
         "prompt": "Название Story (1-5 слов):",
-        "placeholder": "Логин через email"
+        "placeholder": "Логин через email",
+        "default": "DRAFT: Часть истории инициативы"
       },
       "fields": {
         "component": { "source": "inherit", "from": "epic" },
@@ -50,13 +54,14 @@
     },
     {
       "level": 3,
-      "type": "analysistask",
+      "type": "analysis_task",
       "key": "analysis",
+      "issueType": "Задача на анализ",
       "parent": "story",
       "summary": {
         "source": "user_input_optional",
-        "prompt": "AnalysisTask (Enter для дефолта 'Аналитика: разобраться с требованиями'):",
-        "defaultTemplate": "Аналитика: разобраться с требованиями",
+        "prompt": "Подзадача Анализ (Enter для дефолта):",
+        "default": "Аналитика: разобраться с требованиями",
         "placeholder": "Аналитика: разобраться с OAuth провайдерами"
       },
       "fields": {
@@ -67,13 +72,14 @@
     },
     {
       "level": 3,
-      "type": "devtask",
+      "type": "dev_task",
       "key": "dev",
+      "issueType": "Задача на разработку",
       "parent": "story",
       "summary": {
         "source": "user_input_optional",
-        "prompt": "DevTask (Enter для дефолта 'D: реализовать {story_name}'):",
-        "defaultTemplate": "D: реализовать {story_name}",
+        "prompt": "Подзадача Разработка (Enter для дефолта):",
+        "default": "D: реализовать {story_name}",
         "placeholder": "D: реализовать логин через email"
       },
       "fields": {
@@ -83,7 +89,18 @@
       }
     }
   ],
-  "batchCreate": true,
+  "links": [
+    {
+      "type": "issue_link",
+      "from": "story",
+      "to": "bt",
+      "linkType": "Родитель-потомок",
+      "linkTypeId": "10401",
+      "direction": "outward"
+    }
+  ],
+  "batchCreate": false,
+  "sequentialCreate": true,
   "validation": {
     "preCheck": "validate_only: true",
     "requiredFields": ["projectKey"]

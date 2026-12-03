@@ -1,0 +1,103 @@
+{
+  "name": "BT + Story Draft",
+  "description": "BT + Story под существующим Epic + Подзадачи (Анализ + Разработка)",
+  "hierarchy": [
+    {
+      "level": 1,
+      "type": "existing_epic",
+      "key": "epic",
+      "summary": {
+        "source": "user_input",
+        "prompt": "Ключ существующего Epic (например, DTRND-12345):",
+        "placeholder": "DTRND-12345",
+        "validation": "epic_exists"
+      }
+    },
+    {
+      "level": 2,
+      "type": "business_requirement",
+      "key": "bt",
+      "issueType": "Бизнес-требование",
+      "summary": {
+        "source": "user_input_optional",
+        "prompt": "Название BT (Enter для дефолта):",
+        "default": "DRAFT: БТ"
+      },
+      "fields": {
+        "component": { "source": "default_component" },
+        "sprint": { "source": "user_select", "prompt": "Спринт:" },
+        "epicLink": { "source": "placeholder", "ref": "{{EPIC_KEY}}" }
+      },
+      "condition": "always"
+    },
+    {
+      "level": 2,
+      "type": "story",
+      "key": "story",
+      "issueType": "История",
+      "summary": {
+        "source": "user_input",
+        "prompt": "Название Story (1-5 слов):",
+        "placeholder": "Логин через email",
+        "default": "DRAFT: Часть истории инициативы"
+      },
+      "fields": {
+        "component": { "source": "inherit", "from": "bt" },
+        "sprint": { "source": "inherit", "from": "bt" },
+        "epicLink": { "source": "placeholder", "ref": "{{EPIC_KEY}}" }
+      }
+    },
+    {
+      "level": 3,
+      "type": "analysis_task",
+      "key": "analysis",
+      "issueType": "Задача на анализ",
+      "parent": "story",
+      "summary": {
+        "source": "user_input_optional",
+        "prompt": "Подзадача Анализ (Enter для дефолта):",
+        "default": "Аналитика: разобраться с требованиями",
+        "placeholder": "Аналитика: разобраться с OAuth провайдерами"
+      },
+      "fields": {
+        "component": { "source": "inherit", "from": "story" },
+        "sprint": { "source": "inherit", "from": "story" },
+        "parent": { "source": "placeholder", "ref": "{{STORY_KEY}}" }
+      }
+    },
+    {
+      "level": 3,
+      "type": "dev_task",
+      "key": "dev",
+      "issueType": "Задача на разработку",
+      "parent": "story",
+      "summary": {
+        "source": "user_input_optional",
+        "prompt": "Подзадача Разработка (Enter для дефолта):",
+        "default": "D: реализовать {story_name}",
+        "placeholder": "D: реализовать логин через email"
+      },
+      "fields": {
+        "component": { "source": "inherit", "from": "story" },
+        "sprint": { "source": "inherit", "from": "story" },
+        "parent": { "source": "placeholder", "ref": "{{STORY_KEY}}" }
+      }
+    }
+  ],
+  "links": [
+    {
+      "type": "issue_link",
+      "from": "story",
+      "to": "bt",
+      "linkType": "Родитель-потомок",
+      "linkTypeId": "10401",
+      "direction": "outward"
+    }
+  ],
+  "batchCreate": false,
+  "sequentialCreate": true,
+  "validation": {
+    "preCheck": "validate_only: true",
+    "requiredFields": ["projectKey"]
+  }
+}
