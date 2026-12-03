@@ -1,11 +1,11 @@
 {
   "projectKey": "DTRND",
-  "boardId": "1492",
+  "boardId": "",
   "language": "ru",
   "defaultComponent": "DOM.INSIDER",
   "issueTypes": {
-    "parent": ["Epic", "Story", "Task", "Bug"],
-    "subtask": ["Sub-task", "DevTask", "AnalysisTask", "TestingTask"]
+    "parent": ["Epic", "История", "Задача", "Ошибка", "Бизнес-требование", "Разработка", "DevOps", "Задача ИБ", "Архитектура"],
+    "subtask": ["Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"]
   },
   "cachedComponents": [],
   "cachedEpics": [],
