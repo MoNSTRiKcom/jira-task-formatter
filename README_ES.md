@@ -66,24 +66,25 @@ En la primera ejecución de `/jira-task`, el agente verifica `.jira-config.json`
 1. **Idioma de la interfaz** — selección: Español / English / Русский / 中文 / Auto (según idioma del chat)
 2. **Proyecto Jira** — ingreso de la clave del proyecto (PROJ, DEV, ACV2...), verificación vía MCP
 3. **Board ID** (opcional) — para acceso a sprints, se obtiene de la URL del board
-4. **Tipos de issues** — **carga automática desde Jira** vía `jira_get_create_fields`:
-   - Tipos padre (Standard): Epic, Story, Task, Bug, personalizados
-   - Tipos subtask (Sub-task): Sub-task, DevTask, AnalysisTask, TestingTask, personalizados
-   - El usuario confirma o ingresa manualmente
+4. **Tipos de issues** — **carga automática desde Jira** vía `jira_get_project_issue_types`:
+   - El agente llama automáticamente a MCP y obtiene **todos** los tipos de issues del proyecto
+   - Clasifica por campo `subtask`: `false` → tipos padre, `true` → subtasks
+   - Muestra lista completa para confirmación (Enter = OK, "нет" = ingreso manual)
+   - En config se guardan los **nombres exactos de Jira** (cualquier idioma)
 5. **Componente por defecto** (opcional) — texto libre, se añade automáticamente a los issues creados
 6. **Caché** — se carga automáticamente en segundo plano (componentes, épicos, sprints)
 
-### Estructura de `.jira-config.json`:
+### Estructura de `.jira-config.json` (ejemplo con nombres en ruso):
 
 ```json
 {
-  "projectKey": "PROJ",
-  "boardId": "123",
-  "language": "es",
-  "defaultComponent": "Backend",
+  "projectKey": "DTRND",
+  "boardId": "1492",
+  "language": "ru",
+  "defaultComponent": "DOM.INSIDER",
   "issueTypes": {
-    "parent": ["Epic", "Story", "Task", "Bug"],
-    "subtask": ["Sub-task", "DevTask", "AnalysisTask", "TestingTask"]
+    "parent": ["Epic", "История", "Задача", "Ошибка", "Бизнес-требование", "Разработка", "DevOps", "Задача ИБ", "Архитектура"],
+    "subtask": ["Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"]
   },
   "cachedComponents": [...],
   "cachedEpics": [...],
@@ -92,7 +93,7 @@ En la primera ejecución de `/jira-task`, el agente verifica `.jira-config.json`
 }
 ```
 
-**Característica clave:** los tipos de issues se cargan dinámicamente desde tu proyecto Jira — sin hardcodeo. Los tipos personalizados (DevTask, AnalysisTask, etc.) se detectan automáticamente.
+**Característica clave:** los tipos de issues se cargan **automáticamente** desde tu proyecto Jira vía `jira_get_project_issue_types` — sin hardcodeo. Todos los tipos personalizados se detectan automáticamente. En config se guardan los **nombres exactos de Jira** (cualquier idioma).
 
 ### Uso
 

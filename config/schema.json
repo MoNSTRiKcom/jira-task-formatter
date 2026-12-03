@@ -31,16 +31,16 @@
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1,
-          "description": "Standard Issue Types (parent issue types): Epic, Story, Task, Bug, and custom types"
+          "description": "Standard Issue Types (parent issue types) loaded from Jira via jira_get_project_issue_types. Uses exact names from Jira (e.g., Epic, История, Задача, Ошибка, Бизнес-требование)."
         },
         "subtask": {
           "type": "array",
           "items": { "type": "string" },
           "minItems": 1,
-          "description": "Sub-task Issue Types: Sub-task, DevTask, AnalysisTask, TestingTask, and custom sub-task types"
+          "description": "Sub-task Issue Types loaded from Jira via jira_get_project_issue_types. Uses exact names from Jira (e.g., Подзадача, Дефект, Задача на тестирование, Задача на дизайн, Задача на анализ, Задача на разработку)."
         }
       },
-      "description": "Jira issue type names discovered from the project. Loaded dynamically from Jira or configured manually."
+      "description": "Jira issue type names automatically loaded from the project via MCP Atlassian (jira_get_project_issue_types). Split by 'subtask' field: false -> parent, true -> subtask. Exact names from Jira are preserved."
     },
     "cachedComponents": {
       "type": "array",

@@ -66,24 +66,25 @@ cp -r jira-task-formatter .opencode/skill/
 1. **界面语言** — 选择：中文 / English / Русский / Español / 自动（按聊天语言检测）
 2. **Jira 项目** — 输入项目键（PROJ, DEV, ACV2...），通过 MCP 验证
 3. **Board ID**（可选） — 用于冲刺访问，从看板 URL 中获取
-4. **问题类型** — **通过 `jira_get_create_fields` 自动从 Jira 加载**：
-   - 父级类型：Epic, Story, Task, Bug, 自定义类型
-   - 子任务类型：Sub-task, DevTask, AnalysisTask, TestingTask, 自定义类型
-   - 用户确认或手动输入
+4. **问题类型** — **通过 `jira_get_project_issue_types` 自动从 Jira 加载**：
+   - 代理自动调用 MCP 获取项目的**所有**问题类型
+   - 按 `subtask` 字段分类：`false` → 父级类型，`true` → 子任务类型
+   - 显示完整列表供确认（回车 = 确认，"нет" = 手动输入）
+   - 配置中保存 **Jira 中的原始名称**（任何语言）
 5. **默认组件**（可选） — 自由文本输入，自动添加到创建的问题中
 6. **缓存** — 后台自动加载（组件、史诗、冲刺）
 
-### `.jira-config.json` 结构：
+### `.jira-config.json` 结构（包含中文/俄文名称的项目示例）：
 
 ```json
 {
-  "projectKey": "PROJ",
-  "boardId": "123",
-  "language": "zh",
-  "defaultComponent": "Backend",
+  "projectKey": "DTRND",
+  "boardId": "1492",
+  "language": "ru",
+  "defaultComponent": "DOM.INSIDER",
   "issueTypes": {
-    "parent": ["Epic", "Story", "Task", "Bug"],
-    "subtask": ["Sub-task", "DevTask", "AnalysisTask", "TestingTask"]
+    "parent": ["Epic", "История", "Задача", "Ошибка", "Бизнес-требование", "Разработка", "DevOps", "Задача ИБ", "Архитектура"],
+    "subtask": ["Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"]
   },
   "cachedComponents": [...],
   "cachedEpics": [...],
@@ -92,7 +93,7 @@ cp -r jira-task-formatter .opencode/skill/
 }
 ```
 
-**关键特性：** 问题类型从您的 Jira 项目动态加载 — 无硬编码。自定义问题类型（DevTask, AnalysisTask 等）自动检测。
+**关键特性：** 问题类型通过 `jira_get_project_issue_types` **自动** 从您的 Jira 项目加载 — 无硬编码。所有自定义问题类型自动检测。配置中保存 **Jira 中的原始名称**（任何语言）。
 
 ### 使用
 

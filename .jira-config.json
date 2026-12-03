@@ -1,0 +1,14 @@
+{
+  "projectKey": "DTRND",
+  "boardId": "1492",
+  "language": "ru",
+  "defaultComponent": "DOM.INSIDER",
+  "issueTypes": {
+    "parent": ["Epic", "Story", "Task", "Bug"],
+    "subtask": ["Sub-task", "DevTask", "AnalysisTask", "TestingTask"]
+  },
+  "cachedComponents": [],
+  "cachedEpics": [],
+  "cachedSprints": [],
+  "configVersion": 2
+}
