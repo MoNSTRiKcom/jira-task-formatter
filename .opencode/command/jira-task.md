@@ -107,7 +107,9 @@ arguments:
   0. Назад
 ```
 
-Меню строится **динамически** из `issueTypes.parent` конфига. Для каждого типа агент ведёт интервью: спрашивает summary, description, component, sprint, epicLink (для Story, Task, Bug, Business Requirement, Development, DevOps, Security Task, Architecture).
+Меню строится **динамически** из `issueTypes.parent` конфига. Для каждого типа агент ведёт интервью: спрашивает summary, description, component, sprint, **epicLink (ОБЯЗАТЕЛЕН для Story, Business Requirement, Task, Bug, Development, DevOps, Security Task, Architecture — выбор из кэша эпиков; без Epic создание блокируется)**.
+
+> ⚠️ **Правило иерархии:** Story (История) и Бизнес-требование (BT) **всегда** должны принадлежать к Epic. Создание без указания Epic Link блокируется валидацией. Epic — единственный тип, который может существовать без родителя.
 
 ---
 

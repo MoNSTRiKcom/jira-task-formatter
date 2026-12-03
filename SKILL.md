@@ -268,7 +268,7 @@ description: Создание задач в Jira через MCP Atlassian. Ко�
   0. Назад
 ```
 
-Меню строится **динамически** из `issueTypes.parent` конфига. Для каждого типа агент ведёт интервью: спрашивает summary, description, component, sprint, epicLink (для Story, Task, Bug, Business Requirement, Development, DevOps, Security Task, Architecture).
+Меню строится **динамически** из `issueTypes.parent` конфига. Для каждого типа агент ведёт интервью: спрашивает summary, description, component, sprint, **epicLink (ОБЯЗАТЕЛЕН для Story, Business Requirement, Task, Bug, Development, DevOps, Security Task, Architecture — выбор из кэша эпиков; без Epic создание блокируется)**.
 
 ---
 
@@ -465,7 +465,9 @@ jira_create_issue({
 - `description` — описание (Wiki ссылка + кратко, обязательно)
 - `component` — компонент (из `defaultComponent` в конфиге, если задан, иначе из кэша проекта; при отсутствии — запрашивается при создании)
 - `sprint` — спринт (из кэша доски)
-- `epicLink` — для Story, Task, Bug, Business Requirement, Development, DevOps, Security Task, Architecture (выбор из существующих эпиков через MCP поиск)
+- `epicLink` — **ОБЯЗАТЕЛЕН для Story, Business Requirement (BT), Task, Bug, Development, DevOps, Security Task, Architecture**. Выбор из существующих эпиков через MCP поиск. **Без epicLink создание запрещено.**
+
+> ⚠️ **Правило иерархии:** Story (История) и Бизнес-требование (BT) **всегда** должны принадлежать к Epic. Создание без указания Epic Link блокируется валидацией. Epic — единственный тип, который может существовать без родителя.
 
 **Подзадачи (DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect):**
 - ✅ **СОЗДАЮТСЯ ЧЕРЕЗ MCP** с параметром `additional_fields: '{"parent": "KEY_РОДИТЕЛЯ"}'`
@@ -478,6 +480,7 @@ jira_create_issue({
 2. Все обязательные поля заполнены.
 3. Описание содержит `Wiki:` и `Кратко:` (для родительских типов).
 4. Указанный компонент/спринт/эпик существует в кэше (предупреждение, не ошибка).
+5. **Epic Link обязателен для Story, Business Requirement (BT), Task, Bug, Development, DevOps, Security Task, Architecture** — если не выбран Epic, создание блокируется с ошибкой: "Для типа {Story|BT|...} необходимо указать Epic. Выберите Epic из списка или создайте новый через /jira-task epic".
 
 Если валидация не прошла — показать ошибки и запросить исправление, не создавая задачу.
 
