@@ -40,53 +40,105 @@ arguments:
 
 Запускает интерактивное меню с кликабельными вариантами через `question()`:
 
-**Главное меню:**
+### Главное меню — 3 пункта
+
 ```
 Вопрос: Что создать?
 Опции:
-  1. epic              → Создать Epic
-  2. story             → Создать Story
-  3. task              → Создать Task (BT)
-  4. bug               → Создать Bug
-  5. subtask           → Создать подзадачу (выбор типа)
-  6. draft full        → Полный черновик (Epic → BT → Story → Subtasks)
-  7. draft bt-story    → Epic есть → BT + Story
-  8. draft story-subtasks → Story есть → Subtasks
-  9. validate          → Валидация JSON
-  10. preview          → Превью без создания
-  11. config           → Переконфигурация
-  12. refresh-cache    → Обновить кэш
+  1. draft          → Создать черновик
+  2. task           → Создать задачу
+  3. config         → Поправить конфигурацию проекта
   0. Выход
 ```
 
-**Подменю выбора типа подзадачи (subtask):**
-```
-Вопрос: Выберите тип подзадачи:
-Опции:
-  1. DevTask         → Задача на разработку
-  2. AnalysisTask    → Задача на анализ
-  3. SubTask         → Подзадача
-  4. TestingTask     → Тестирование
-  5. DesignTask      → Дизайн
-  6. Defect          → Дефект
-```
+---
 
-**Подменю выбора режима черновика (draft):**
+### Подменю 1: Создать черновик (draft)
+
 ```
 Вопрос: Какой черновик создать?
 Опции:
-  1. draft full         → Полный (Epic → BT → Story → AnalysisTask + DevTask)
-  2. draft bt-story     → От Epic: BT + Story
-  3. draft story-subtasks → От Story: AnalysisTask + DevTask
+  1. full           → Полный черновик (Epic → Story + Business Requirement → AnalysisTask + DevTask)
+  2. bt-story       → От существующего Epic: Story + Business Requirement
+  3. story-subtasks → От существующей Story: AnalysisTask + DevTask
+  0. Назад
 ```
+
+**Полный черновик (full)** — создаёт иерархию поэтапно, каждый шаг = отдельный вызов MCP:
+
+| Шаг | Создаётся | epicLink / parent | MCP вызов |
+|-----|-----------|-------------------|-----------|
+| 1 | Epic | — | `jira_create_issue` |
+| 2 | Story (история) | epicLink → Epic из шага 1 | `jira_create_issue` |
+| 3 | Business Requirement (задача) | epicLink → Epic из шага 1 | `jira_create_issue` |
+| 4 | AnalysisTask (подзадача) | parent → Story из шага 2 | `jira_create_issue` |
+| 5 | DevTask (подзадача) | parent → Story из шага 2 | `jira_create_issue` |
+
+> **Важно:** Никаких batch-вызовов. Каждая задача создаётся отдельным `jira_create_issue`. Epic создаётся первым, его ключ используется для epicLink в Story и Business Requirement, а ключ Story — для parent в подзадачах.
+
+---
+
+### Подменю 2: Создать задачу (task) — динамическое из `issueTypes.parent`
+
+```
+Вопрос: Тип задачи:
+Опции (подгружаются из конфига issueTypes.parent):
+  1. Epic                    → Создать Epic
+  2. История                 → Создать Story
+  3. Задача                  → Создать Task (BT)
+  4. Ошибка                  → Создать Bug
+  5. Бизнес-требование       → Создать Business Requirement
+  6. Разработка              → Создать Development
+  7. DevOps                  → Создать DevOps
+  8. Задача ИБ               → Создать Security Task
+  9. Архитектура             → Создать Architecture
+  0. Назад
+```
+
+Меню строится **динамически** из `issueTypes.parent` конфига. Для каждого типа агент ведёт интервью: спрашивает summary, description, component, sprint, epicLink (для Story, Task, Bug, Business Requirement, Development, DevOps, Security Task, Architecture).
+
+---
+
+### Подменю 3: Поправить конфигурацию (config)
+
+```
+Вопрос: Что поправить?
+Опции:
+  1. full-reconfig    → Полная переконфигурация (удалить .jira-config.json и настроить заново)
+  2. issue-types      → Перезагрузить типы задач из Jira
+  3. default-component → Изменить компонент по умолчанию
+  4. board-id         → Изменить Board ID
+  5. language         → Изменить язык
+  0. Назад
+```
+
+---
+
+### Подменю выбора типа подзадачи (для создания подзадачи под существующей задачей)
+
+Если пользователь в процессе создания задачи выбирает добавить подзадачу, агент показывает:
+
+```
+Вопрос: Выберите тип подзадачи:
+Опции (подгружаются из конфига issueTypes.subtask):
+  1. Подзадача              → Sub-task
+  2. Дефект                 → Defect
+  3. Задача на тестирование → TestingTask
+  4. Задача на дизайн       → DesignTask
+  5. Задача на анализ       → AnalysisTask
+  6. Задача на разработку   → DevTask
+  0. Назад
+```
+
+Меню строится **динамически** из `issueTypes.subtask` конфига.
 
 ## Черновики — заглушки по умолчанию (без вопросов)
 
 При создании черновика (`draft full`, `draft bt-story`, `draft story-subtasks`) агент НЕ задаёт вопросы по уровням. Вместо этого предлагает пользователю заглушки по умолчанию (DEFAULT STUBS) для каждого уровня иерархии:
 
 - **Epic** — `DRAFT: Инициатива`
-- **BT (Task)** — `DRAFT: Бизнес требование`
 - **Story** — `DRAFT: Часть истории инициативы`
+- **Business Requirement** — `DRAFT: Бизнес требование`
 - **AnalysisTask** — `DRAFT: Задача на анализ`
 - **DevTask** — `DRAFT: Задача на разработку`
 - **TestingTask** — `DRAFT: Тестирование`
@@ -266,17 +318,17 @@ arguments:
 
 ```json
 {
-  "projectKey": "PROJ",
-  "boardId": "123",
+  "projectKey": "DTRND",
+  "boardId": "1492",
   "language": "ru",
-  "defaultComponent": "Backend",
+  "defaultComponent": "DOM.INSIDER",
   "issueTypes": {
-    "parent": ["Epic", "Story", "Task", "Bug"],
-    "subtask": ["Sub-task", "DevTask", "AnalysisTask", "TestingTask", "DesignTask", "Defect"]
+    "parent": ["Epic", "История", "Задача", "Ошибка", "Бизнес-требование", "Разработка", "DevOps", "Задача ИБ", "Архитектура"],
+    "subtask": ["Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"]
   },
-  "cachedComponents": [{"name": "Backend", "id": "10001"}, {"name": "Frontend", "id": "10002"}],
-  "cachedEpics": [{"key": "PROJ-100", "summary": "Auth"}],
-  "cachedSprints": [{"id": 123, "name": "Sprint 23", "state": "active"}],
+  "cachedComponents": [...],
+  "cachedEpics": [...],
+  "cachedSprints": [...],
   "configVersion": 2
 }
 ```
@@ -309,24 +361,25 @@ arguments:
 
 **Требование: все подзадачи должны создаваться как типы Sub-task (не обычные Task).**
 
-Инструмент `mcp-atlassian.jira_create_issue` **не принимает** поле `parent` (ни в формате `parent`, `parentKey`, `parentId`, ни `issueParent`). Jira требует родительскую задачу для создания подзадачи, а MCP-схема не передаёт это поле.
+Инструмент `mcp-atlassian.jira_create_issue` **принимает** поле `parent` в формате `{"key": "DTRND-12345"}` при **одиночном** создании подзадачи, если родитель уже существует.
 
 Инструмент `mcp-atlassian.jira_batch_create_issues` при попытке создать подзадачи с `parent` в том же batch возвращает **HTTPError**.
 
-Поэтому правильный подход — **двухэтапное создание**:
+Поэтому правильный подход — **пошаговое создание** (каждая задача отдельным `jira_create_issue`):
 
 1. **Создать родительскую задачу** (Story) через `jira_create_issue` → получить её ключ (например, `DTRND-2117`)
 2. **Создать подзадачи** через `jira_create_issue` с указанием:
    - `issuetype`: соответствующий Sub-task тип (DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect)
-   - `parent`: `{"key": "DTRND-2117"}` — поле `parent` с объектом `key` работает при одиночном создании подзадачи, если родитель уже существует
+   - `parent`: `{"key": "DTRND-2117"}`
 
 **Для черновиков (`draft full`, `draft bt-story`, `draft story-subtasks`):**
-- Сначала создаются Epic, BT, Story по одному через `jira_create_issue` (или batch без подзадач)
-- После получения ключей родителей — создаются подзадачи по одному через `jira_create_issue` с `parent: {"key": "..."}`
+- Все задачи создаются **по одному** через `jira_create_issue` (никаких batch)
+- Epic создаётся первым → ключ Epic используется для `epicLink` в Story и Business Requirement
+- Story создаётся второй → ключ Story используется для `parent` в AnalysisTask и DevTask
 
 **Для одиночной подзадачи (`subtask`):**
-- Родительская задача создаётся первым вызовом `jira_create_issue`
-- Подзадача создаётся вторым вызовом `jira_create_issue` с `issuetype` = Sub-task тип и `parent: {"key": "..."}`
+- Родительская задача создаётся первым вызовом `jira_create_issue` (если не существует)
+- Подзадача создаётся вторым вызовом `jira_create_issue` с `parent: {"key": "..."}`
 
 **Запрещено:** создавать подзадачи как обычные Task с указанием связи в описании. Все подзадачи должны быть правильными Sub-task типами в Jira.
 
