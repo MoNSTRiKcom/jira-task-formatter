@@ -6,7 +6,7 @@ arguments:
     description: Command to execute (epic, story, task, bug, subtask, draft, validate, preview, config, refresh-cache)
     required: false
   - name: subcommand
-    description: Subcommand for draft (full, bt-story, story-subtasks)
+    description: Subcommand for draft (epic, story)
     required: false
 ---
 
@@ -24,9 +24,8 @@ arguments:
 /jira-task task              # Быстрое создание Task (BT)
 /jira-task bug               # Быстрое создание Bug
 /jira-task subtask           # Создание подзадачи (с выбором типа)
-/jira-task draft full        # Полный черновик: Epic + BT + Story + Subtasks
-/jira-task draft bt-story    # Epic есть → BT + Story
-/jira-task draft story-subtasks # Story есть → Subtasks
+/jira-task draft epic        # Создать драфтовый Epic
+/jira-task draft story       # Создать Историю под существующим Epic
 /jira-task validate          # Валидация JSON
 /jira-task preview           # Превью без создания
 /jira-task refresh-cache     # Обновление кэша компонентов/эпиков/спринтов
@@ -58,23 +57,16 @@ arguments:
 ```
 Вопрос: Какой черновик создать?
 Опции:
-  1. full           → Полный черновик (Epic → Story + Business Requirement → AnalysisTask + DevTask)
-  2. bt-story       → От существующего Epic: Story + Business Requirement
-  3. story-subtasks → От существующей Story: AnalysisTask + DevTask
+  1. epic           → Создать драфтовый Epic
+  2. story          → Создать Историю под существующим Epic (запросит Epic ID)
   0. Назад
 ```
 
-**Полный черновик (full)** — создаёт иерархию поэтапно, каждый шаг = отдельный вызов MCP:
+**Драфтовый Epic (epic)** — создаёт Epic с дефолтным заголовком `DRAFT: Инициатива` и описанием-шаблоном (Wiki + Кратко). Пользователь может принять дефолт или ввести своё.
 
-| Шаг | Создаётся | epicLink / parent | MCP вызов |
-|-----|-----------|-------------------|-----------|
-| 1 | Epic | — | `jira_create_issue` |
-| 2 | Story (история) | epicLink → Epic из шага 1 | `jira_create_issue` |
-| 3 | Business Requirement (задача) | epicLink → Epic из шага 1 | `jira_create_issue` |
-| 4 | AnalysisTask (подзадача) | parent → Story из шага 2 | `jira_create_issue` |
-| 5 | DevTask (подзадача) | parent → Story из шага 2 | `jira_create_issue` |
+**История под Epic (story)** — агент запрашивает ключ существующего Epic (например, `DTRND-12345`), затем создаёт Story с дефолтным заголовком `DRAFT: Часть истории инициативы` и `epicLink` на указанный Epic. Пользователь может принять дефолт или ввести своё.
 
-> **Важно:** Никаких batch-вызовов. Каждая задача создаётся отдельным `jira_create_issue`. Epic создаётся первым, его ключ используется для epicLink в Story и Business Requirement, а ключ Story — для parent в подзадачах.
+> **Важно:** Подзадачи (AnalysisTask, DevTask и др.) в черновиках временно отключены — MCP `jira_create_issue` не поддерживает создание Sub-task типов. При необходимости подзадач используйте пункт меню «Создать задачу» → «Подзадача» или создавайте их вручную в Jira.
 
 ---
 
@@ -134,47 +126,33 @@ arguments:
 
 ## Черновики — заглушки по умолчанию (без вопросов)
 
-При создании черновика (`draft full`, `draft bt-story`, `draft story-subtasks`) агент НЕ задаёт вопросы по уровням. Вместо этого предлагает пользователю заглушки по умолчанию (DEFAULT STUBS) для каждого уровня иерархии:
-
+При создании черновика (`draft epic`, `draft story`) агент предлагает дефолтные заголовки:
 - **Epic** — `DRAFT: Инициатива`
 - **Story** — `DRAFT: Часть истории инициативы`
-- **Business Requirement** — `DRAFT: Бизнес требование`
-- **AnalysisTask** — `DRAFT: Задача на анализ`
-- **DevTask** — `DRAFT: Задача на разработку`
-- **TestingTask** — `DRAFT: Тестирование`
-- **DesignTask** — `DRAFT: Дизайн`
-- **Defect** — `DRAFT: Дефект`
-- **SubTask** — `DRAFT: Подзадача`
-- **Bug** — `DRAFT: Баг`
-- **Компонент** — берётся из `defaultComponent` в `.jira-config.json`, если задан; иначе из кэша проекта (`cachedComponents`); если не задан нигде — запрашивается у пользователя при создании.
-- **Спринт** — берётся из кэша доски (`cachedSprints`)
 
-Агент показывает весь набор заглушек в превью (только Markdown, без JSON) и запрашивает подтверждение через `question()` с вариантами «Принять», «Отказаться», «Напишу своё»:
+Описание-шаблон для обоих типов:
+```
+Wiki: {wikiUrl}
 
-- **«Принять»** — создаёт все задачи одним вызовом `mcp-atlassian.jira_batch_create_issues` и выводит результат в виде таблицы: короткий номер задачи (ключ) и название как ссылка на Jira.
-- **«Отказаться»** — отменяет создание.
-- **«Напишу своё»** — позволяет пользователю ввести собственные названия для уровней иерархии.
+Кратко: {brief}
+```
 
-## ⚠️ Важно: Epic Link не проставляется автоматически
+**Компонент** — берётся из `defaultComponent` в `.jira-config.json`, если задан; иначе из кэша проекта (`cachedComponents`); если не задан нигде — запрашивается у пользователя при создании.
+**Спринт** — берётся из кэша доски (`cachedSprints`)
 
-В режиме `draft full` (Epic → BT → Story → **AnalysisTask + DevTask**):
-- Epic создаётся первым
-- BT и Story должны иметь `epicLink` на созданный Epic
-- **Однако `epicLink` НЕ проставляется автоматически** (ограничение batch-создания: ключ Epic неизвестен до создания)
-- В Story создаются **только две подзадачи**: AnalysisTask и DevTask
+Агент показывает превью и запрашивает подтверждение через `question()` с вариантами «Принять», «Отказаться», «Напишу своё»:
+- **«Принять»** — создаёт задачу вызовом `mcp-atlassian.jira_create_issue` и выводит результат (ключ + ссылка на Jira)
+- **«Отказаться»** — отменяет создание
+- **«Напишу своё»** — позволяет ввести собственные Summary и Description
 
-В результатах создания выводится **предупреждение**:
-> ⚠️ Важное предупреждение: Epic Link (ссылка на эпик) не проставлен автоматически для задач {ключ BT} (BT) и {ключ Story} (Story). Это ограничение пакетного создания — ключ эпика неизвестен до его создания.
-> 
-> **Действие требуется:** Вручную укажите Epic {ключ Epic} в поле «Ссылка на эпик» (Epic Link) для задач:
-> 
-> {ключ BT} ({заголовок BT})
-> {ключ Story} ({заголовок Story})
+> **Важно:** Подзадачи (AnalysisTask, DevTask, TestingTask, DesignTask, Defect) в черновиках временно отключены — MCP `jira_create_issue` не поддерживает создание Sub-task типов. При необходимости подзадач используйте пункт меню «Создать задачу» → соответствующий тип или создавайте вручную в Jira.
 
-Типы задач, требующие Epic Link: **Epic, Story, BT (Task)**.
-Подзадачи (AnalysisTask, DevTask и др.) наследуют Epic Link через родительскую Story.
+## ⚠️ Важно: Epic Link проставляется автоматически
 
-Для режимов `draft bt-story` и `draft story-subtasks` Epic Link берётся из указанного существующего Epic/Story.
+В режиме `draft story`:
+- Пользователь указывает ключ существующего Epic (например, `DTRND-12345`)
+- Агент создаёт Story с `epicLink` на указанный Epic через `jira_create_issue`
+- Ключ Epic известен до создания, поэтому `epicLink` проставляется **автоматически**
 
 ## Форматы Summary (обязательные)
 
@@ -359,29 +337,29 @@ arguments:
 
 ## Создание подзадач и связь с родителем (Subtask → Parent)
 
-**Требование: все подзадачи должны создаваться как типы Sub-task (не обычные Task).**
+**Критическое ограничение MCP:** Инструмент `mcp-atlassian.jira_create_issue` **не поддерживает** создание задач типа Sub-task (Подзадача, Задача на анализ, Задача на разработку, Дефект, Задача на тестирование, Задача на дизайн). Любая попытка вернёт ошибку:
+> `Запрос имеет тип под-задачи, но родительский Запрос или идентификатор не определен`
 
-Инструмент `mcp-atlassian.jira_create_issue` **принимает** поле `parent` в формате `{"key": "DTRND-12345"}` при **одиночном** создании подзадачи, если родитель уже существует.
+Все форматы параметра `parent` (`parent`, `parent_key`, `parent_id`, `fields.parent`) **не работают** в этом MCP.
 
-Инструмент `mcp-atlassian.jira_batch_create_issues` при попытке создать подзадачи с `parent` в том же batch возвращает **HTTPError**.
+### Рабочий обходной путь (текущее решение):
 
-Поэтому правильный подход — **пошаговое создание** (каждая задача отдельным `jira_create_issue`):
+1. **Создавать подзадачи как обычные Task** (тип `Задача`) через `jira_create_issue`
+2. **Связывать с родителем** через `jira_create_issue_link` с типом связи «Sub-task» (id: `10200`)
 
-1. **Создать родительскую задачу** (Story) через `jira_create_issue` → получить её ключ (например, `DTRND-2117`)
-2. **Создать подзадачи** через `jira_create_issue` с указанием:
-   - `issuetype`: соответствующий Sub-task тип (DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect)
-   - `parent`: `{"key": "DTRND-2117"}`
+```
+jira_create_issue({ issue_type: "Задача", ... })     → создаёт Task
+jira_create_issue_link({ type: "10200", inwardIssue: "DTRND-123", outwardIssue: "DTRND-456" })
+```
 
-**Для черновиков (`draft full`, `draft bt-story`, `draft story-subtasks`):**
-- Все задачи создаются **по одному** через `jira_create_issue` (никаких batch)
-- Epic создаётся первым → ключ Epic используется для `epicLink` в Story и Business Requirement
-- Story создаётся второй → ключ Story используется для `parent` в AnalysisTask и DevTask
+### Что отключено в черновиках:
+- Подзадачи (AnalysisTask, DevTask и др.) в `draft full` / `draft story-subtasks` — **временно убраны**
+- Только `draft epic` и `draft story` (с epicLink) работают
 
-**Для одиночной подзадачи (`subtask`):**
-- Родительская задача создаётся первым вызовом `jira_create_issue` (если не существует)
-- Подзадача создаётся вторым вызовом `jira_create_issue` с `parent: {"key": "..."}`
+### Для одиночных подзадач:
+Используйте меню «Создать задачу» → соответствующий тип, затем свяжите вручную в Jira или через `jira_create_issue_link` (type: 10200).
 
-**Запрещено:** создавать подзадачи как обычные Task с указанием связи в описании. Все подзадачи должны быть правильными Sub-task типами в Jira.
+> **Запрещено:** создавать подзадачи как обычные Task без связки issue link. Если создаёте как Task — обязательно добавьте связь Sub-task (10200) к родителю.
 
 ---
 
