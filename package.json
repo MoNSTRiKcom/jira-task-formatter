@@ -1,7 +1,7 @@
 {
   "name": "@aloha_kaptoxa/jira-task-formatter",
-  "version": "2.0.3",
-  "description": "Jira Task Formatter OpenCode skill - create Jira issues via MCP Atlassian. Command: /жирос",
+  "version": "2.0.4",
+  "description": "Jira Task Formatter - Universal installer for OpenCode, Claude Code, Cursor, Hermes, Codex. Create Jira issues via MCP Atlassian. Command: /jira-task",
   "type": "module",
   "bin": {
     "jira-task-formatter": "./bin/install.js"
@@ -27,11 +27,16 @@
   },
   "keywords": [
     "opencode",
+    "claude-code",
+    "cursor",
+    "hermes",
+    "codex",
     "skill",
     "jira",
     "atlassian",
     "mcp",
-    "task-formatter"
+    "task-formatter",
+    "universal-installer"
   ],
   "author": "aloha_kaptoxa",
   "license": "MIT",
