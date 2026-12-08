@@ -23,25 +23,53 @@ OpenCode-навык для создания задач в Jira с правиль
 1. OpenCode с настроенным MCP Atlassian
 2. Доступ к проекту Jira
 
-### Установка
+### Универсальная установка (v2.0.4+)
+
+Установщик автоматически определяет установленные агенты и предлагает выбор.
 
 #### Через npx (рекомендуется)
 
 ```bash
-# Глобальная установка в ~/.config/opencode/skills/
-npx @aloha_kaptoxa/jira-task-formatter install
+# Интерактивный режим — авто-детект агентов + выбор
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install
 
-# С указанием целевой директории
-npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
+# Конкретный агент
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=claudecode
+
+# Во все обнаруженные агенты сразу
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=all
+
+# С кастомной директорией
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=cursor --dir=~/.cursor/rules
 ```
+
+#### Поддерживаемые агенты
+
+| Агент | Куда ставится | Формат |
+|-------|---------------|--------|
+| **OpenCode** | `~/.config/opencode/skills/jira-task-formatter/` | Нативный скилл |
+| **Claude Code** | `~/.claude/agents/jira-task.md` + `~/.claude/commands/jira-task.md` | Agent + Command |
+| **Cursor** | `~/.cursor/rules/jira-task.mdc` + поддержка | `.mdc` правило |
+| **Hermes** | `~/.hermes/skills/jira-task-formatter/` | Нативный скилл |
+| **Codex** | `~/.codex/skills/jira-task-formatter/` + `codex-manifest.json` | Нативный скилл + манифест |
 
 #### Удаление
 
 ```bash
+# Интерактивный или конкретный агент
+npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=cursor
+
+# По умолчанию — OpenCode
 npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 
-#### Вручную
+#### Список обнаруженных агентов
+
+```bash
+npx @aloha_kaptoxa/jira-task-formatter list
+```
+
+#### Вручную (только OpenCode)
 
 ```bash
 # Глобальная установка (рекомендуется)
@@ -51,7 +79,7 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 cp -r jira-task-formatter .opencode/skill/
 ```
 
-Перезапустите OpenCode после установки.
+Перезапустите ваш AI-агент после установки.
 
 ### Конфигурация (интерактивная, в чате)
 

@@ -23,25 +23,53 @@
 1. 配置了 MCP Atlassian 的 OpenCode
 2. Jira 项目访问权限
 
-### 安装
+### 通用安装 (v2.0.4+)
+
+安装程序自动检测已安装的代理并提供选择。
 
 #### 通过 npx（推荐）
 
 ```bash
-# 全局安装到 ~/.config/opencode/skills/
-npx @aloha_kaptoxa/jira-task-formatter install
+# 交互模式 — 自动检测代理 + 选择
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install
 
-# 指定目标目录
-npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
+# 指定特定代理
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=claudecode
+
+# 安装到所有检测到的代理
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=all
+
+# 自定义目录
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=cursor --dir=~/.cursor/rules
 ```
+
+#### 支持的代理
+
+| 代理 | 安装位置 | 格式 |
+|------|----------|------|
+| **OpenCode** | `~/.config/opencode/skills/jira-task-formatter/` | 原生技能 |
+| **Claude Code** | `~/.claude/agents/jira-task.md` + `~/.claude/commands/jira-task.md` | Agent + Command |
+| **Cursor** | `~/.cursor/rules/jira-task.mdc` + 支持文件 | `.mdc` 规则 |
+| **Hermes** | `~/.hermes/skills/jira-task-formatter/` | 原生技能 |
+| **Codex** | `~/.codex/skills/jira-task-formatter/` + `codex-manifest.json` | 原生技能 + 清单 |
 
 #### 卸载
 
 ```bash
+# 指定代理卸载
+npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=cursor
+
+# 默认 OpenCode
 npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 
-#### 手动复制
+#### 列出检测到的代理
+
+```bash
+npx @aloha_kaptoxa/jira-task-formatter list
+```
+
+#### 手动复制（仅 OpenCode）
 
 ```bash
 # 全局安装（推荐）
@@ -51,7 +79,7 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 cp -r jira-task-formatter .opencode/skill/
 ```
 
-安装后重启 OpenCode。
+安装后重启您的 AI 代理。
 
 ### 配置（交互式，在聊天中）
 

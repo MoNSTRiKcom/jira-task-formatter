@@ -5,7 +5,7 @@ import * as path from 'path';
 import * as os from 'os';
 
 const SKILL_NAME = 'jira-task-formatter';
-const SKILL_VERSION = '2.0.3';
+const SKILL_VERSION = '2.0.4';
 
 const AGENTS = {
   opencode: {
@@ -73,6 +73,94 @@ function ensureDir(dir) {
   }
 }
 
+// Global dry-run flag
+let DRY_RUN = false;
+
+function dryRunLog(action, details = '') {
+  if (DRY_RUN) {
+    console.log(`  🔍 [DRY-RUN] ${action}${details ? ': ' + details : ''}`);
+  }
+}
+
+function dryRunEnsureDir(dir) {
+  if (DRY_RUN) {
+    console.log(`  🔍 [DRY-RUN] ensureDir: ${dir}`);
+  } else {
+    ensureDir(dir);
+  }
+}
+
+function dryRunCopyFile(src, dest) {
+  if (DRY_RUN) {
+    console.log(`  🔍 [DRY-RUN] copyFile: ${src} -> ${dest}`);
+  } else {
+    fs.copyFileSync(src, dest);
+  }
+}
+
+function dryRunRemoveDir(dir) {
+  if (DRY_RUN) {
+    console.log(`  🔍 [DRY-RUN] removeDir: ${dir}`);
+  } else {
+    fs.rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+function dryRunWriteFile(path, content) {
+  if (DRY_RUN) {
+    console.log(`  🔍 [DRY-RUN] writeFile: ${path}`);
+  } else {
+    fs.writeFileSync(path, content);
+  }
+}
+
+// MCP verification check
+async function verifyMCPAtlassian() {
+  console.log('\n🔍 Verifying MCP Atlassian configuration...');
+  
+  const mcpConfigPaths = [
+    path.join(os.homedir(), '.config', 'opencode', 'mcp.json'),
+    path.join(os.homedir(), '.claude', 'mcp.json'),
+    path.join(os.homedir(), '.cursor', 'mcp.json'),
+  ];
+  
+  let foundConfig = false;
+  let hasAtlassian = false;
+  
+  for (const configPath of mcpConfigPaths) {
+    if (fs.existsSync(configPath)) {
+      foundConfig = true;
+      try {
+        const config = JSON.parse(fs.readFileSync(configPath, 'utf-8'));
+        const servers = config.mcpServers || config.servers || {};
+        if (servers.atlassian || servers['mcp-atlassian'] || Object.keys(servers).some(k => k.includes('atlassian'))) {
+          hasAtlassian = true;
+          console.log(`  ✅ Found Atlassian MCP in: ${configPath}`);
+          break;
+        }
+      } catch (e) {
+        console.warn(`  ⚠ Could not parse: ${configPath}`);
+      }
+    }
+  }
+  
+  if (!foundConfig) {
+    console.log('  ⚠️  No MCP configuration files found in standard locations');
+    console.log('     Expected: ~/.config/opencode/mcp.json, ~/.claude/mcp.json, ~/.cursor/mcp.json');
+    return { success: false, reason: 'no-config' };
+  }
+  
+  if (!hasAtlassian) {
+    console.log('  ⚠️  Atlassian MCP server not configured in any detected MCP config');
+    console.log('     Add "atlassian" or "mcp-atlassian" to your MCP servers configuration');
+    console.log('     See SETUP.md for detailed instructions');
+    return { success: false, reason: 'no-atlassian' };
+  }
+  
+  console.log('  ✅ MCP Atlassian verification passed');
+  return { success: true };
+}
+
 // ===== OpenCode =====
 function installOpenCode(skillRoot, targetDir) {
   const destination = targetDir || path.join(AGENTS.opencode.skillsDir(), SKILL_NAME);
@@ -98,22 +186,26 @@ function installOpenCode(skillRoot, targetDir) {
   ];
 
   if (fs.existsSync(destination)) {
-    console.log('  🗑️  Removing existing installation...');
-    fs.rmSync(destination, { recursive: true, force: true });
+    dryRunLog('Removing existing installation', destination);
+    dryRunRemoveDir(destination);
   }
 
-  ensureDir(destination);
+  dryRunEnsureDir(destination);
 
   for (const item of itemsToCopy) {
     const srcPath = path.join(skillRoot, item);
     const destPath = path.join(destination, item);
     if (fs.existsSync(srcPath)) {
       if (fs.statSync(srcPath).isDirectory()) {
-        copyDir(srcPath, destPath);
+        if (DRY_RUN) {
+          dryRunLog('copyDir', `${srcPath} -> ${destPath}`);
+        } else {
+          copyDir(srcPath, destPath);
+        }
       } else {
-        fs.copyFileSync(srcPath, destPath);
+        dryRunCopyFile(srcPath, destPath);
       }
-      console.log(`  ✓ ${item}`);
+      dryRunLog('copied', item);
     } else {
       console.warn(`  ⚠ ${item} not found, skipping`);
     }
@@ -131,39 +223,43 @@ function installClaudeCode(skillRoot, targetDir) {
   console.log(`     Agents: ${agentsDir}`);
   console.log(`     Commands: ${commandsDir}`);
 
-  ensureDir(agentsDir);
-  ensureDir(commandsDir);
+  dryRunEnsureDir(agentsDir);
+  dryRunEnsureDir(commandsDir);
 
   // Install agent (SKILL.md -> agent)
   const agentSrc = path.join(skillRoot, 'SKILL.md');
   const agentDest = path.join(agentsDir, 'jira-task.md');
   if (fs.existsSync(agentSrc)) {
-    fs.copyFileSync(agentSrc, agentDest);
-    console.log(`  ✓ Agent: jira-task.md`);
+    dryRunCopyFile(agentSrc, agentDest);
+    dryRunLog('copied', 'Agent: jira-task.md');
   }
 
   // Install command (jira-task.md -> command)
   const cmdSrc = path.join(skillRoot, '.opencode', 'command', 'jira-task.md');
   const cmdDest = path.join(commandsDir, 'jira-task.md');
   if (fs.existsSync(cmdSrc)) {
-    fs.copyFileSync(cmdSrc, cmdDest);
-    console.log(`  ✓ Command: jira-task.md`);
+    dryRunCopyFile(cmdSrc, cmdDest);
+    dryRunLog('copied', 'Command: jira-task.md');
   }
 
   // Copy supporting files to a shared location
   const sharedDir = path.join(agentsDir, 'jira-task-support');
   if (fs.existsSync(sharedDir)) {
-    fs.rmSync(sharedDir, { recursive: true, force: true });
+    dryRunRemoveDir(sharedDir);
   }
-  ensureDir(sharedDir);
+  dryRunEnsureDir(sharedDir);
 
   const supportItems = ['config', 'templates', 'drafts'];
   for (const item of supportItems) {
     const srcPath = path.join(skillRoot, item);
     const destPath = path.join(sharedDir, item);
     if (fs.existsSync(srcPath)) {
-      copyDir(srcPath, destPath);
-      console.log(`  ✓ Support: ${item}/`);
+      if (DRY_RUN) {
+        dryRunLog('copyDir', `${srcPath} -> ${destPath}`);
+      } else {
+        copyDir(srcPath, destPath);
+      }
+      dryRunLog('copied', `Support: ${item}/`);
     }
   }
 
@@ -177,7 +273,7 @@ function installCursor(skillRoot, targetDir) {
   console.log(`  📦 Installing to Cursor...`);
   console.log(`     Rules: ${rulesDir}`);
 
-  ensureDir(rulesDir);
+  dryRunEnsureDir(rulesDir);
 
   // Convert command to .mdc rule
   const cmdSrc = path.join(skillRoot, '.opencode', 'command', 'jira-task.md');
@@ -192,16 +288,16 @@ globs:
 alwaysApply: false
 ---
 `;
-    fs.writeFileSync(ruleDest, frontmatter + content);
-    console.log(`  ✓ Rule: jira-task.mdc`);
+    dryRunWriteFile(ruleDest, frontmatter + content);
+    dryRunLog('created', 'Rule: jira-task.mdc');
   }
 
   // Copy supporting files
   const supportDir = path.join(rulesDir, 'jira-task-support');
   if (fs.existsSync(supportDir)) {
-    fs.rmSync(supportDir, { recursive: true, force: true });
+    dryRunRemoveDir(supportDir);
   }
-  ensureDir(supportDir);
+  dryRunEnsureDir(supportDir);
 
   const supportItems = ['config', 'templates', 'drafts', 'SKILL.md'];
   for (const item of supportItems) {
@@ -209,11 +305,15 @@ alwaysApply: false
     const destPath = path.join(supportDir, item);
     if (fs.existsSync(srcPath)) {
       if (fs.statSync(srcPath).isDirectory()) {
-        copyDir(srcPath, destPath);
+        if (DRY_RUN) {
+          dryRunLog('copyDir', `${srcPath} -> ${destPath}`);
+        } else {
+          copyDir(srcPath, destPath);
+        }
       } else {
-        fs.copyFileSync(srcPath, destPath);
+        dryRunCopyFile(srcPath, destPath);
       }
-      console.log(`  ✓ Support: ${item}`);
+      dryRunLog('copied', `Support: ${item}`);
     }
   }
 
@@ -227,15 +327,15 @@ function installHermes(skillRoot, targetDir) {
   console.log(`  📦 Installing to Hermes...`);
   console.log(`     Skills: ${skillsDir}`);
 
-  ensureDir(skillsDir);
+  dryRunEnsureDir(skillsDir);
 
   const destination = path.join(skillsDir, SKILL_NAME);
   
   if (fs.existsSync(destination)) {
-    console.log('  🗑️  Removing existing installation...');
-    fs.rmSync(destination, { recursive: true, force: true });
+    dryRunLog('Removing existing installation', destination);
+    dryRunRemoveDir(destination);
   }
-  ensureDir(destination);
+  dryRunEnsureDir(destination);
 
   const itemsToCopy = [
     'SKILL.md',
@@ -251,11 +351,15 @@ function installHermes(skillRoot, targetDir) {
     const destPath = path.join(destination, item);
     if (fs.existsSync(srcPath)) {
       if (fs.statSync(srcPath).isDirectory()) {
-        copyDir(srcPath, destPath);
+        if (DRY_RUN) {
+          dryRunLog('copyDir', `${srcPath} -> ${destPath}`);
+        } else {
+          copyDir(srcPath, destPath);
+        }
       } else {
-        fs.copyFileSync(srcPath, destPath);
+        dryRunCopyFile(srcPath, destPath);
       }
-      console.log(`  ✓ ${item}`);
+      dryRunLog('copied', item);
     } else {
       console.warn(`  ⚠ ${item} not found, skipping`);
     }
@@ -271,15 +375,15 @@ function installCodex(skillRoot, targetDir) {
   console.log(`  📦 Installing to Codex...`);
   console.log(`     Skills: ${skillsDir}`);
 
-  ensureDir(skillsDir);
+  dryRunEnsureDir(skillsDir);
 
   const destination = path.join(skillsDir, SKILL_NAME);
   
   if (fs.existsSync(destination)) {
-    console.log('  🗑️  Removing existing installation...');
-    fs.rmSync(destination, { recursive: true, force: true });
+    dryRunLog('Removing existing installation', destination);
+    dryRunRemoveDir(destination);
   }
-  ensureDir(destination);
+  dryRunEnsureDir(destination);
 
   const itemsToCopy = [
     'SKILL.md',
@@ -295,11 +399,15 @@ function installCodex(skillRoot, targetDir) {
     const destPath = path.join(destination, item);
     if (fs.existsSync(srcPath)) {
       if (fs.statSync(srcPath).isDirectory()) {
-        copyDir(srcPath, destPath);
+        if (DRY_RUN) {
+          dryRunLog('copyDir', `${srcPath} -> ${destPath}`);
+        } else {
+          copyDir(srcPath, destPath);
+        }
       } else {
-        fs.copyFileSync(srcPath, destPath);
+        dryRunCopyFile(srcPath, destPath);
       }
-      console.log(`  ✓ ${item}`);
+      dryRunLog('copied', item);
     } else {
       console.warn(`  ⚠ ${item} not found, skipping`);
     }
@@ -313,8 +421,8 @@ function installCodex(skillRoot, targetDir) {
     entryPoint: '.opencode/command/jira-task.md',
     skills: ['SKILL.md'],
   };
-  fs.writeFileSync(path.join(destination, 'codex-manifest.json'), JSON.stringify(manifest, null, 2));
-  console.log(`  ✓ codex-manifest.json`);
+  dryRunWriteFile(path.join(destination, 'codex-manifest.json'), JSON.stringify(manifest, null, 2));
+  dryRunLog('created', 'codex-manifest.json');
 
   return destination;
 }
@@ -366,6 +474,7 @@ Commands:
   install [agent] [dir]     Install skill to agent (default: interactive)
   uninstall [agent] [dir]   Uninstall skill from agent
   list                      List detected agents
+  verify-mcp                Check MCP Atlassian configuration
   --help, -h                Show this help
 
 Agents:
@@ -380,14 +489,18 @@ Options:
   --agent <name>     Target agent (opencode|claudecode|cursor|hermes|codex|all)
   --dir <path>       Custom installation directory
   --yes, -y          Skip confirmations
+  --dry-run          Simulate installation without making changes
+  --verify-mcp       Verify MCP Atlassian config before install (default: true)
 
 Examples:
   npx @aloha_kaptoxa/jira-task-formatter install
   npx @aloha_kaptoxa/jira-task-formatter install --agent=claudecode
   npx @aloha_kaptoxa/jira-task-formatter install --agent=all
+  npx @aloha_kaptoxa/jira-task-formatter install --dry-run
   npx @aloha_kaptoxa/jira-task-formatter install cursor ~/.cursor/rules
   npx @aloha_kaptoxa/jira-task-formatter uninstall claudecode
   npx @aloha_kaptoxa/jira-task-formatter list
+  npx @aloha_kaptoxa/jira-task-formatter verify-mcp
   `);
 }
 
@@ -493,8 +606,15 @@ async function main() {
     }
   }
 
+  // Set global dry-run flag
+  if (flags['dry-run'] || flags.d) {
+    DRY_RUN = true;
+    console.log('🔍 DRY-RUN MODE: No changes will be made\n');
+  }
+
   const targetDir = flags.dir || positional[1];
   const agentFlag = flags.agent || flags.a || positional[0];
+  const verifyMCP = flags['verify-mcp'] !== false; // default true
 
   try {
     switch (command) {
@@ -502,6 +622,15 @@ async function main() {
         if (flags.help || flags.h) {
           printHelp();
           return;
+        }
+        
+        // MCP verification (unless disabled)
+        if (verifyMCP && !DRY_RUN) {
+          const mcpResult = await verifyMCPAtlassian();
+          if (!mcpResult.success) {
+            console.log('\n⚠️  MCP verification failed. Use --verify-mcp=false to skip or fix MCP config first.');
+            console.log('   See SETUP.md for configuration instructions.\n');
+          }
         }
         
         if (agentFlag === 'all') {
@@ -512,10 +641,14 @@ async function main() {
           await runInteractiveInstall();
         }
         
-        console.log('\n🚀 Usage:');
-        console.log('   /jira-task          - Main menu');
-        console.log('   /jira-task config   - Configure project');
-        console.log('\n🔄 Restart your agent to load the skill.');
+        if (!DRY_RUN) {
+          console.log('\n🚀 Usage:');
+          console.log('   /jira-task          - Main menu');
+          console.log('   /jira-task config   - Configure project');
+          console.log('\n🔄 Restart your agent to load the skill.');
+        } else {
+          console.log('\n✅ Dry-run complete. No changes were made.');
+        }
         break;
 
       case 'uninstall':
@@ -544,6 +677,10 @@ async function main() {
         });
         break;
 
+      case 'verify-mcp':
+        await verifyMCPAtlassian();
+        break;
+
       case '--help':
       case '-h':
         printHelp();
@@ -560,4 +697,30 @@ async function main() {
   }
 }
 
-main();
+// Only run main() when executed directly, not when imported as module
+if (import.meta.url === `file://${process.argv[1]}`) {
+  main();
+}
+
+// Export functions for testing
+export {
+  detectAvailableAgents,
+  verifyMCPAtlassian,
+  installOpenCode,
+  installClaudeCode,
+  installCursor,
+  installHermes,
+  installCodex,
+  runUninstall,
+  installToAgent,
+  installToAll,
+  DRY_RUN,
+  dryRunLog,
+  dryRunEnsureDir,
+  dryRunCopyFile,
+  dryRunRemoveDir,
+  dryRunWriteFile,
+  SKILL_NAME,
+  SKILL_VERSION,
+  AGENTS
+};

@@ -1,28 +1,67 @@
 # Jira Task Formatter
 
-OpenCode-навык для создания задач в Jira через **MCP Atlassian**. Команды запускаются в чате, без отдельной консоли и CLI-скриптов.
+**Универсальный навык** для создания задач в Jira через **MCP Atlassian**. Поддерживает **5 AI-агентов**: OpenCode, Claude Code, Cursor, Hermes, Codex. Команды запускаются в чате, без отдельной консоли и CLI-скриптов.
 
-## Установка
+## Универсальная установка (v2.0.4+)
+
+Установщик автоматически определяет установленные агенты и предлагает выбор.
 
 ### Через npx (рекомендуется)
 
 ```bash
-npx @aloha_kaptoxa/jira-task-formatter install
+# Интерактивный режим — авто-детект агентов + выбор
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install
+
+# Конкретный агент
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=claudecode
+
+# Во все обнаруженные агенты сразу
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=all
+
+# С кастомной директорией
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=cursor --dir=~/.cursor/rules
+
+# Режим предварительного просмотра (dry-run) — без изменений
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --dry-run
+
+# Пропуск проверки MCP
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --verify-mcp=false
 ```
 
-Или с указанием целевой директории:
+### Проверка MCP Atlassian
 
 ```bash
-npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
+# Проверить конфигурацию MCP Atlassian
+npx @aloha_kaptoxa/jira-task-formatter@2.0.4 verify-mcp
 ```
+
+### Поддерживаемые агенты
+
+| Агент | Куда ставится | Формат |
+|-------|---------------|--------|
+| **OpenCode** | `~/.config/opencode/skills/jira-task-formatter/` | Нативный скилл |
+| **Claude Code** | `~/.claude/agents/jira-task.md` + `~/.claude/commands/jira-task.md` | Agent + Command |
+| **Cursor** | `~/.cursor/rules/jira-task.mdc` + поддержка | `.mdc` правило |
+| **Hermes** | `~/.hermes/skills/jira-task-formatter/` | Нативный скилл |
+| **Codex** | `~/.codex/skills/jira-task-formatter/` + `codex-manifest.json` | Нативный скилл + манифест |
 
 ### Удаление
 
 ```bash
+# Интерактивный или конкретный агент
+npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=cursor
+
+# По умолчанию — OpenCode
 npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 
-### Вручную
+### Список обнаруженных агентов
+
+```bash
+npx @aloha_kaptoxa/jira-task-formatter list
+```
+
+### Вручную (только OpenCode)
 
 Скопируйте папку навыка в директорию навыков OpenCode:
 
@@ -36,7 +75,7 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 cp -r jira-task-formatter .opencode/skill/
 ```
 
-Перезапустите OpenCode.
+Перезапустите ваш AI-агент после установки.
 
 ## Команда
 
