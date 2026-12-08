@@ -706,8 +706,9 @@ async function main() {
 }
 
 // Only run main() when executed directly, not when imported as module
-// Use URL parsing to handle URL-encoded paths correctly
-const isMainModule = import.meta.url === new URL(`file://${process.argv[1]}`).href;
+// Resolve symlinks to handle npm link / global installs correctly
+const realArgv1 = fs.realpathSync(process.argv[1]);
+const isMainModule = import.meta.url === new URL(`file://${realArgv1}`).href;
 if (isMainModule) {
   main();
 }
