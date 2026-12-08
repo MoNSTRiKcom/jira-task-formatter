@@ -1,6 +1,6 @@
 {
   "name": "@aloha_kaptoxa/jira-task-formatter",
-  "version": "2.0.7",
+  "version": "2.0.8",
   "description": "Jira Task Formatter - Universal installer for OpenCode, Claude Code, Cursor, Hermes, Codex. Create Jira issues via MCP Atlassian. Command: /jira-task",
   "type": "module",
   "bin": {
