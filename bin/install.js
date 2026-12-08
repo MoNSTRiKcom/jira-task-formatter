@@ -5,7 +5,7 @@ import * as path from 'path';
 import * as os from 'os';
 
 const SKILL_NAME = 'jira-task-formatter';
-const SKILL_VERSION = '2.0.6';
+const SKILL_VERSION = '2.0.7';
 
 const AGENTS = {
   opencode: {

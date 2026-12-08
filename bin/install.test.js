@@ -302,7 +302,7 @@ describe('install.js - Universal Installer', () => {
       expect(manifestCall).toBeDefined();
       const manifest = JSON.parse(manifestCall[1]);
       expect(manifest.name).toBe('jira-task-formatter');
-      expect(manifest.version).toBe('2.0.6');
+      expect(manifest.version).toBe('2.0.7');
     });
   });
   
@@ -430,7 +430,7 @@ describe('install.js - Universal Installer', () => {
       const { SKILL_NAME, SKILL_VERSION, AGENTS } = await import('./install.js');
       
       expect(SKILL_NAME).toBe('jira-task-formatter');
-      expect(SKILL_VERSION).toBe('2.0.6');
+      expect(SKILL_VERSION).toBe('2.0.7');
       expect(AGENTS).toHaveProperty('opencode');
       expect(AGENTS).toHaveProperty('claudecode');
       expect(AGENTS).toHaveProperty('cursor');
