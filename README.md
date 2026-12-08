@@ -10,29 +10,29 @@
 
 ```bash
 # Интерактивный режим — авто-детект агентов + выбор
-npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install
+npx @aloha_kaptoxa/jira-task-formatter install
 
 # Конкретный агент
-npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=claudecode
+npx @aloha_kaptoxa/jira-task-formatter install --agent=claudecode
 
 # Во все обнаруженные агенты сразу
-npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=all
+npx @aloha_kaptoxa/jira-task-formatter install --agent=all
 
 # С кастомной директорией
-npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=cursor --dir=~/.cursor/rules
+npx @aloha_kaptoxa/jira-task-formatter install --agent=cursor --dir=~/.cursor/rules
 
 # Режим предварительного просмотра (dry-run) — без изменений
-npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --dry-run
+npx @aloha_kaptoxa/jira-task-formatter install --dry-run
 
 # Пропуск проверки MCP
-npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --verify-mcp=false
+npx @aloha_kaptoxa/jira-task-formatter install --verify-mcp=false
 ```
 
 ### Проверка MCP Atlassian
 
 ```bash
 # Проверить конфигурацию MCP Atlassian
-npx @aloha_kaptoxa/jira-task-formatter@2.0.4 verify-mcp
+npx @aloha_kaptoxa/jira-task-formatter verify-mcp
 ```
 
 ### Поддерживаемые агенты

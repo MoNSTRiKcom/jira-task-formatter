@@ -31,16 +31,16 @@
 
 ```bash
 # 交互模式 — 自动检测代理 + 选择
-npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install
+npx @aloha_kaptoxa/jira-task-formatter install
 
 # 指定特定代理
-npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=claudecode
+npx @aloha_kaptoxa/jira-task-formatter install --agent=claudecode
 
 # 安装到所有检测到的代理
-npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=all
+npx @aloha_kaptoxa/jira-task-formatter install --agent=all
 
 # 自定义目录
-npx @aloha_kaptoxa/jira-task-formatter@2.0.4 install --agent=cursor --dir=~/.cursor/rules
+npx @aloha_kaptoxa/jira-task-formatter install --agent=cursor --dir=~/.cursor/rules
 ```
 
 #### 支持的代理
