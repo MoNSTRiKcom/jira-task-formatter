@@ -584,20 +584,28 @@ async function main() {
   const args = process.argv.slice(2);
   const command = args[0] || 'install';
   
-  // Parse flags
+  // Parse flags (supports --key=value and --key value syntax)
   const flags = {};
   const positional = [];
   
   for (let i = 1; i < args.length; i++) {
     const arg = args[i];
     if (arg.startsWith('--')) {
-      const key = arg.slice(2);
-      const nextArg = args[i + 1];
-      if (nextArg && !nextArg.startsWith('--')) {
-        flags[key] = nextArg;
-        i++;
+      const keyValue = arg.slice(2);
+      const eqIndex = keyValue.indexOf('=');
+      if (eqIndex >= 0) {
+        const key = keyValue.slice(0, eqIndex);
+        const value = keyValue.slice(eqIndex + 1);
+        flags[key] = value;
       } else {
-        flags[key] = true;
+        const key = keyValue;
+        const nextArg = args[i + 1];
+        if (nextArg && !nextArg.startsWith('--')) {
+          flags[key] = nextArg;
+          i++;
+        } else {
+          flags[key] = true;
+        }
       }
     } else if (arg.startsWith('-') && arg.length === 2) {
       flags[arg.slice(1)] = true;
@@ -698,7 +706,9 @@ async function main() {
 }
 
 // Only run main() when executed directly, not when imported as module
-if (import.meta.url === `file://${process.argv[1]}`) {
+// Use URL parsing to handle URL-encoded paths correctly
+const isMainModule = import.meta.url === new URL(`file://${process.argv[1]}`).href;
+if (isMainModule) {
   main();
 }
 
