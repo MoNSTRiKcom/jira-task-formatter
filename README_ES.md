@@ -2,7 +2,19 @@
 
 ### Descripción general
 
-Una skill de OpenCode para crear issues de Jira con formato correcto, validación e integración MCP Atlassian. Soporta 10 tipos de issues, drafts jerárquicos (Epic → BT → Story → Subtasks) y creación en lote. Funciona directamente en el chat, sin consola separada ni scripts CLI.
+Una skill de OpenCode para **automatización de tareas en Jira** con formato correcto, validación e integración MCP Atlassian. Soporta 10 tipos de issues, **drafts jerárquicos** (Epic → BT → Story → Subtasks) y **creación en lote de subtareas**. Funciona directamente en el chat, **sin consola separada ni scripts CLI**.
+
+### Por qué jira-task-formatter
+
+| Problema | Solución |
+|---|---|
+| Creación manual de tickets consume tiempo de desarrollo | **Jira task automation** directo en el chat del AI assistant |
+| El equipo no tiene plantillas unificadas | **10 tipos de issues** con validación: Epic, Story, Bug, Task, Subtask, Analysis, Design, Dev, Testing, Defect |
+| Epic → Story → Subtask jerárquico es complejo | **Drafts jerárquicos** en un comando: `/jira-task draft full` |
+| Atlassian CLI oficial es excesivo para rutina diaria | **Alternativa ligera** — skills nativas para OpenCode, Claude Code, Cursor |
+| Scripts Python caseros y GitHub Actions requieren mantenimiento | **Sin base de código** — configuración via diálogo en chat, funciona via MCP Atlassian |
+
+> **Comparación:** A diferencia de `go-jira`, `atlassian-cli`, scripts propios o Zapier/Make — jira-task-formatter funciona **dentro de tu AI assistant**, usa **MCP Atlassian** para conexión segura a Jira y no requiere infraestructura CI/CD separada.
 
 ### Características
 
@@ -97,6 +109,8 @@ En la primera ejecución de `/jira-task`, el agente verifica `.jira-config.json`
 
 ### Uso
 
+**Slash-comando `/jira-task`** — punto único de entrada para todo trabajo con Jira:
+
 Comando: `/jira-task`
 
 #### Menú interactivo (sin argumentos)
@@ -122,8 +136,9 @@ Ejecuta `/jira-task` sin argumentos para el menú principal. Se te pedirá:
 | `/jira-task subtask` | Crear SubTask (selección de tipo) |
 | `/jira-task draft epic` | Crear Epic de borrador |
 | `/jira-task draft story` | Crear Story bajo Epic existente |
-| `/jira-task draft full` | Borrador completo: Epic → BT → Story → Subtareas (Análisis + Desarrollo) |
+| `/jira-task draft full` | Borrador completo: Epic → BT → Story → Subtareas (Análisis + Desarrollo)  — **creación en lote de subtareas** |
 | `/jira-task draft bt-story` | BT + Story bajo Epic existente + Subtareas |
+| `/jira-task subtask` | Crear SubTask (selección de tipo) (**bulk subtasks**) |
 | `/jira-task validate` | Validar JSON de issue |
 | `/jira-task preview` | Vista previa sin crear en Jira |
 | `/jira-task refresh-cache` | Actualizar caché de componentes/épicos/sprints |

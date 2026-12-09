@@ -1,6 +1,18 @@
 # Jira Task Formatter
 
-**Универсальный навык** для создания задач в Jira через **MCP Atlassian**. Поддерживает **5 AI-агентов**: OpenCode, Claude Code, Cursor, Hermes, Codex. Команды запускаются в чате, без отдельной консоли и CLI-скриптов.
+**Универсальный навык** для **автоматизации создания задач в Jira** через **MCP Atlassian**. Поддерживает **5 AI-агентов**: OpenCode, Claude Code, Cursor, Hermes, Codex. Команды запускаются в чате — **никакой отдельной консоли и CLI-скриптов** не нужно.
+
+## Почему jira-task-formatter
+
+| Проблема | Решение |
+|---|---|
+| Ручное создание тикетов отнимает время | **Jira task automation** прямо в чате AI-ассистента |
+| Нет единых шаблонов для команды | **10 типов задач** (Epic, Story, Bug, Task, Subtask, Analysis, Design, Dev, Testing, Defect) с валидацией |
+| Сложная иерархия Epic → Story → Subtask | **Иерархические черновики** одной командой: `/jira-task draft full` |
+| Официальный Atlassian CLI сложен для повседневных задач | **Лёгкая альтернатива** — нативные скиллы для OpenCode, Claude Code, Cursor |
+| Python-скрипты и GitHub Actions требуют поддержки | **Нет кодовой базы** — настройка через диалог в чате, работает через MCP Atlassian |
+
+> **Сравнение:** в отличие от `go-jira`, `atlassian-cli`, самописных Python-скриптов или Zapier/Make — jira-task-formatter работает **внутри вашего AI-ассистента**, использует **MCP Atlassian** для безопасной связи с Jira и не требует отдельной CI/CD инфраструктуры.
 
 ## Универсальная установка
 
@@ -79,6 +91,8 @@ cp -r jira-task-formatter .opencode/skill/
 
 ## Команда
 
+**Slash-команда `/jira-task`** — единая точка входа для всей работы с Jira:
+
 ```
 /jira-task — интерактивное меню (Epic, Story, Task, Bug, подзадача, черновики, конфиг, кэш)
 ```
@@ -96,8 +110,9 @@ cp -r jira-task-formatter .opencode/skill/
 | `/jira-task subtask` | Создание подзадачи с выбором типа |
 | `/jira-task draft epic` | Создать драфтовый Epic |
 | `/jira-task draft story` | Создать Историю под существующим Epic |
-| `/jira-task draft full` | Полный черновик: Epic → BT → Story → Подзадачи |
+| `/jira-task draft full` | Полный черновик: Epic → BT → Story → Подзадачи (**массовое создание подзадач**) |
 | `/jira-task draft bt-story` | BT + Story под существующим Epic + Подзадачи |
+| `/jira-task subtask` | Создание подзадачи с выбором типа (**bulk subtasks**) |
 | `/jira-task validate` | Валидация JSON задачи |
 | `/jira-task preview` | Превью без создания в Jira |
 | `/jira-task refresh-cache` | Обновить кэш компонентов/эпиков/спринтов |

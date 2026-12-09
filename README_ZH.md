@@ -2,7 +2,19 @@
 
 ### 概览
 
-用于创建 Jira 问题的 OpenCode 技能，支持正确格式化、验证和 MCP Atlassian 集成。支持 10 种问题类型、分层草稿（Epic → BT → Story → Subtasks）和批量创建。直接在聊天中工作，无需单独控制台和 CLI 脚本。
+用于 **Jira 任务自动化** 的 OpenCode 技能，支持正确格式化、验证和 MCP Atlassian 集成。支持 10 种问题类型、**分层草稿**（Epic → BT → Story → Subtasks）和 **批量子任务创建**。直接在聊天中工作，**无需单独控制台和 CLI 脚本**。
+
+### 为什么选择 jira-task-formatter
+
+| 痛点 | 解决方案 |
+|---|---|
+| 手动复制 Jira 工单耗费开发时间 | **Jira task automation** 直接在 AI 助手聊天中 |
+| 团队缺乏统一模板 | **10 种问题类型** 带验证：Epic, Story, Bug, Task, Subtask, Analysis, Design, Dev, Testing, Defect |
+| Epic → Story → Subtask 层级创建繁琐 | **分层草稿** 一条命令搞定：`/jira-task draft full` |
+| 官方 Atlassian CLI 对日常工作过于复杂 | **轻量替代方案** — OpenCode, Claude Code, Cursor 原生技能 |
+| 自建 Python 脚本和 GitHub Actions 需维护 | **零代码库** — 聊天对话配置，通过 MCP Atlassian 工作 |
+
+> **对比：** 不同于 `go-jira`、`atlassian-cli`、自建脚本或 Zapier/Make — jira-task-formatter 运行在 **你的 AI 助手内部**，使用 **MCP Atlassian** 安全连接 Jira，无需额外 CI/CD 基础设施。
 
 ### 功能特性
 
@@ -125,6 +137,8 @@ cp -r jira-task-formatter .opencode/skill/
 
 ### 使用
 
+**Slash-命令 `/jira-task`** — Jira 工作的统一入口：
+
 命令：`/jira-task`
 
 #### 交互菜单（无参数）
@@ -150,9 +164,9 @@ cp -r jira-task-formatter .opencode/skill/
 | `/jira-task subtask` | 创建子任务（选择类型） |
 | `/jira-task draft epic` | 创建草稿 Epic |
 | `/jira-task draft story` | 在现有 Epic 下创建 Story |
-| `/jira-task draft full` | 完整草稿：Epic → BT → Story → 子任务 (分析 + 开发) |
+| `/jira-task draft full` | 完整草稿：Epic → BT → Story → 子任务 (分析 + 开发)  — **批量子任务创建** |
 | `/jira-task draft bt-story` | BT + Story 在现有 Epic 下 + 子任务 |
-| `/jira-task validate` | 验证 JSON 任务 |
+| `/jira-task subtask` | 创建子任务（选择类型）(**bulk subtasks**) |
 | `/jira-task preview` | 预览，不在 Jira 中创建 |
 | `/jira-task refresh-cache` | 刷新组件/史诗/冲刺缓存 |
 
