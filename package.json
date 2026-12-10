@@ -27,7 +27,7 @@
   "scripts": {
     "test": "vitest run",
     "test:watch": "vitest",
-    "release": "standard-version",
+    "release": "npm test && standard-version",
     "release:dry-run": "standard-version --dry-run"
   },
   "devDependencies": {
