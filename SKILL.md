@@ -268,7 +268,19 @@ description: Создание задач в Jira через MCP Atlassian. Ко�
   0. Назад
 ```
 
-Меню строится **динамически** из `issueTypes.parent` конфига. Для каждого типа агент ведёт интервью: спрашивает summary, description, component, sprint, **epicLink (ОБЯЗАТЕЛЕН для Story, Business Requirement, Task, Bug, Development, DevOps, Security Task, Architecture — выбор из кэша эпиков; без Epic создание блокируется)**.
+Меню строится **динамически** из `issueTypes.parent` конфига. Для каждого типа агент ведёт интервью: спрашивает summary, description, component, sprint, **epicLink (ОБЯЗАТЕЛЕН для Story, Business Requirement, Task, Bug, Development, DevOps, Security Task, Architecture — выбор из кэша эпиков; без Epic создание блокируется)**, timetracking_originalestimate.
+
+### Процесс создания одиночной задачи
+
+1. **Сбор полей** — интервью для выбранного типа (summary, description, component, sprint, epicLink, timetracking_originalestimate)
+2. **Валидация** — проверка формата заголовка, обязательных полей, наличия epicLink где требуется
+3. **ПРЕВЬЮ + ПОДТВЕРЖДЕНИЕ** — вызов `showCreationPreview([issue], { mode: 'single' })`:
+   - Таблица с полями задачи
+   - `question()` с вариантами: ✅ Создать / ❌ Отменить / ✏️ Изменить / 📋 Показать JSON
+4. **При подтверждении** — создание через `jira_create_issue`
+5. **Результат** — ключ задачи + ссылка на Jira
+
+> **Для Epic** — epicLink не запрашивается (Epic может существовать без родителя).
 
 ---
 
@@ -294,11 +306,12 @@ description: Создание задач в Jira через MCP Atlassian. Ко�
 ```js
 jira_create_issue({
   project_key: "AKDT",
-  issue_type: "Subtask",        // точное английское название типа (не локализованное!)
+  issue_type: "Подзадача",        // точное локализованное название из issueTypes.subtask
   summary: "Текст подзадачи",
   description: "Описание...",
   components: "ALOHA.KAPTOXA",
   additional_fields: '{"parent": "AKDT-2032"}'  // JSON-строка с ключом родителя
+  timetracking_originalestimate: "4h"            // оценка времени (опционально)
 })
 ```
 
@@ -307,23 +320,26 @@ jira_create_issue({
 ```
 Вопрос: Выберите тип подзадачи:
 Опции (подгружаются из конфига issueTypes.subtask):
-  1. Подзадача              → Subtask
-  2. Дефект                 → Defect
-  3. Задача на тестирование → TestingTask
-  4. Задача на дизайн       → DesignTask
-  5. Задача на анализ       → AnalysisTask
-  6. Задача на разработку   → DevTask
+  1. Подзадача              → Подзадача
+  2. Дефект                 → Дефект
+  3. Задача на тестирование → Задача на тестирование
+  4. Задача на дизайн       → Задача на дизайн
+  5. Задача на анализ       → Задача на анализ
+  6. Задача на разработку   → Задача на разработку
   0. Назад
 ```
 
-**Что происходит при выборе:**
-1. Агент запрашивает Summary, Description
-2. Создаёт подзадачу вызовом `jira_create_issue` с:
-   - `issue_type` = выбранный тип (точное название из конфига issueTypes.subtask)
-   - `additional_fields` = `'{"parent": "KEY_РОДИТЕЛЯ"}'` (JSON-строка)
-3. Подзадача создаётся с правильным полем `parent` в Jira — свернётся под родителем в бэклоге/доске
+### Процесс создания подзадачи
 
-> **Критично:** `issue_type` должен быть **точным названием из Jira** (для Sub-task типов используются локализованные названия: "Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"). Английский "Subtask" работает для общего типа, но лучше использовать точные названия из `issueTypes.subtask`.
+1. **Выбор типа** — меню из `issueTypes.subtask`
+2. **Сбор полей** — интервью: summary, description, component, sprint, timetracking_originalestimate
+3. **ПРЕВЬЮ + ПОДТВЕРЖДЕНИЕ** — вызов `showCreationPreview([subtask], { mode: 'subtask', parentKey: 'KEY_РОДИТЕЛЯ' })`:
+   - Таблица с полями подзадачи + указание Parent
+   - `question()` с вариантами: ✅ Создать / ❌ Отменить / ✏️ Изменить / 📋 Показать JSON
+4. **При подтверждении** — создание через `jira_create_issue` с `additional_fields: '{"parent": "KEY_РОДИТЕЛЯ"}'`
+5. **Результат** — ключ подзадачи + ссылка на Jira
+
+> **Критично:** `issue_type` должен быть **точным локализованным названием из Jira** (из конфига `issueTypes.subtask`: "Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"). `additional_fields` — **JSON-строка** (не объект!) с полем `parent`.
 
 Меню строится **динамически** из `issueTypes.subtask` конфига.
 
@@ -333,19 +349,21 @@ jira_create_issue({
 |---------|----------|
 | `/jira-task` | Главное интерактивное меню |
 | `/jira-task config` | Настроить / переконфигурировать проект |
-| `/jira-task epic` | Быстрое создание Epic |
-| `/jira-task story` | Быстрое создание Story |
-| `/jira-task task` | Быстрое создание Task (BT) |
-| `/jira-task bug` | Быстрое создание Bug |
-| `/jira-task subtask` | Создание подзадачи (настоящая Sub-task через additional_fields) |
-| `/jira-task draft epic` | Создать драфтовый Epic |
-| `/jira-task draft story` | Создать Историю под существующим Epic |
-| `/jira-task draft full` | Полный черновик: Epic → BT → Story → Подзадачи |
-| `/jira-task draft bt-story` | BT + Story под Epic + Подзадачи |
+| `/jira-task epic` | Быстрое создание Epic (с превью и подтверждением) |
+| `/jira-task story` | Быстрое создание Story (с превью и подтверждением) |
+| `/jira-task task` | Быстрое создание Task/BT (с превью и подтверждением) |
+| `/jira-task bug` | Быстрое создание Bug (с превью и подтверждением) |
+| `/jira-task subtask` | Создание подзадачи под существующей задачей (с превью и подтверждением) |
+| `/jira-task draft epic` | Создать драфтовый Epic (с превью и подтверждением) |
+| `/jira-task draft story` | Создать Историю под существующим Epic (с превью и подтверждением) |
+| `/jira-task draft full` | Полный черновик: Epic → BT → Story → Подзадачи (с детальным превью иерархии) |
+| `/jira-task draft bt-story` | BT + Story под Epic + Подзадачи (с детальным превью иерархии) |
 | `/jira-task validate` | Валидация JSON задачи |
-| `/jira-task preview` | Превью без создания в Jira |
+| `/jira-task preview` | Превью без создания в Jira (показывает таблицу полей, не создаёт) |
 | `/jira-task refresh-cache` | Обновить кэш компонентов/эпиков/спринтов через MCP |
 | `/jira-task estimate` | Установить/показать оценку времени (timetracking_originalestimate) для задачи |
+
+> ⚠️ **Все команды создания теперь требуют подтверждения через превью** (таблица полей + опции ✅ Создать / ❌ Отменить / ✏️ Изменить / 📋 Показать JSON). Никакая задача не создаётся без явного подтверждения пользователя.
 
 ### Time Tracking Estimation (timetracking_originalestimate)
 
@@ -432,10 +450,16 @@ Wiki: {wikiUrl}
 **Компонент** — берётся из `defaultComponent` в `.jira-config.json`, если задан; иначе из кэша проекта (`cachedComponents`); если не задан нигде — запрашивается у пользователем при создании.
 **Спринт** — берётся из кэша доски (`cachedSprints`, нужен `board_id`)
 
-Агент показывает превью и запрашивает подтверждение через `question()` с вариантами «Принять», «Отказаться», «Напишу своё»:
-- **«Принять»** — создаёт задачу вызовом `mcp-atlassian.jira_create_issue` и выводит результат (ключ + ссылка на Jira)
-- **«Отказаться»** — отменяет создание
-- **«Напишу своё»** — позволяет ввести собственные Summary и Description
+### Процесс создания черновика (все режимы)
+
+1. **Сбор полей** — агент ведёт интервью для каждой задачи в иерархии (summary, description, component, sprint, timetracking_originalestimate)
+2. **Подготовка черновиков** — формируется массив `IssueDraft[]` с временными референсами (`#1`, `#2`) для epicLink и parent
+3. **ПРЕВЬЮ + ПОДТВЕРЖДЕНИЕ** — вызов `showCreationPreview(issues, context)`:
+   - Таблица всех задач с полями
+   - ASCII-дерево иерархии (для full/bt-story)
+   - `question()` с вариантами: ✅ Создать всё / ❌ Отменить / ✏️ Изменить / 📋 Показать JSON
+4. **При подтверждении** — последовательное создание через `createIssuesSequentially()` с резолвом референсов
+5. **Результат** — таблица созданных задач с ключами и ссылками на Jira
 
 > **Подзадачи в черновиках:** в режимах `draft full` и `draft bt-story` подзадачи создаются автоматически (Задача на анализ + Задача на разработка под Story). В режимах `draft epic` и `draft story` подзадачи не создаются — используйте меню «Создать задачу» → тип подзадачи.
 
@@ -529,6 +553,177 @@ jira_create_issue({
 
 Команда `/jira-task refresh-cache` обновляет эти списки через MCP перед работой.
 
+## Утилиты рендера и подтверждения (внутренние функции)
+
+> Эти функции используются агентом для отображения превью и получения подтверждений. Они не вызываются пользователем напрямую.
+
+### `renderPreviewTable(issues: IssueDraft[]): string`
+
+Рендерит markdown-таблицу с деталями задач, которые будут созданы.
+
+**Колонки:**
+| # | Тип | Summary | Epic Link / Parent | Компонент | Спринт | Оценка | Описание (preview) |
+|---|-----|---------|-------------------|-----------|--------|--------|-------------------|
+
+**Пример вывода:**
+```
+| # | Тип | Summary | Epic Link / Parent | Компонент | Спринт | Оценка | Описание |
+|---|-----|---------|-------------------|-----------|--------|--------|----------|
+| 1 | Epic | Авторизация пользователей | — | Backend | Sprint 23 | 2d | Wiki: ...\nКратко: ... |
+| 2 | Task | D: core - настроить деплой | Epic: PROJ-100 | Backend | Sprint 23 | 4h | Wiki: ...\nКратко: ... |
+| 3 | Story | Логин через email | Epic: PROJ-100 | Backend | Sprint 23 | 1h 30m | Wiki: ...\nКратко: ... |
+```
+
+**Правила:**
+- Описание обрезается до 80 символов + `...`
+- Epic Link / Parent: для Epic — `—`, для Story/Task/Bug — `Epic: KEY`, для подзадач — `Parent: KEY`
+- Спринт: если не выбран — `-`
+- Оценка: если не указана — `-`
+
+---
+
+### `renderHierarchyTree(issues: IssueDraft[], mode: 'full' | 'bt-story'): string`
+
+Рендерит ASCII-дерево иерархии для draft-режимов.
+
+**Для `draft full`:**
+```
+📋 Будет создано (draft full):
+┌─────────────────────────────────────────────────────────────┐
+│ 1. EPIC        │ DRAFT: Инициатива                          │
+│    └── 2. BT   │ DRAFT: БТ              │ Epic Link → #1    │
+│    └── 3. STORY│ DRAFT: Часть истории   │ Epic Link → #1    │
+│         └── 4. LINK (Story→BT, type=Parent-Child)           │
+│         └── 5. SUBTASK (Analysis)    │ Parent → #3         │
+│         └── 6. SUBTASK (Dev)         │ Parent → #3         │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**Для `draft bt-story`:**
+```
+📋 Будет создано (draft bt-story):
+┌─────────────────────────────────────────────────────────────┐
+│ 1. BT (внешний Epic: AKDT-123)  │ DRAFT: БТ                │
+│ 2. STORY                        │ DRAFT: Часть истории     │
+│     └── LINK (Story→BT, 10401)                              │
+│     └── 3. SUBTASK (Analysis)    │ Parent → #2            │
+│     └── 4. SUBTASK (Dev)         │ Parent → #2            │
+└─────────────────────────────────────────────────────────────┘
+```
+
+---
+
+### `renderDiffTable(before: IssueFields, after: IssueFields): string`
+
+Рендерит diff-таблицу для редактирования.
+
+```
+| Поле | Было | Станет |
+|------|------|--------|
+| Summary | Старый заголовок | Новый заголовок |
+| Description | Wiki: ...\nКратко: ... | Wiki: ...\nКратко: ... |
+| Component | Backend | Frontend |
+| Sprint | Sprint 23 | Sprint 24 |
+| Timetracking | 4h | 8h |
+```
+
+---
+
+### `confirmAction(message: string, options: ConfirmOption[]): Promise<ConfirmResult>`
+
+Обёртка над `question()` с стандартными опциями для подтверждений.
+
+**Стандартные наборы опций:**
+
+**Для создания (`creation`):**
+```js
+[
+  { label: "✅ Создать всё", value: "confirm" },
+  { label: "❌ Отменить", value: "cancel" },
+  { label: "✏️ Изменить", value: "edit" },
+  { label: "📋 Показать JSON", value: "json" }
+]
+```
+
+**Для редактирования (`edit`):**
+```js
+[
+  { label: "💾 Сохранить изменения", value: "confirm" },
+  { label: "❌ Отменить", value: "cancel" },
+  { label: "📋 Показать JSON", value: "json" }
+]
+```
+
+**Для удаления (`delete`):**
+```js
+[
+  { label: "🗑️ Да, удалить все", value: "confirm" },
+  { label: "❌ Нет, отменить", value: "cancel" },
+  { label: "⚙️ Исключить некоторые", value: "exclude" }
+]
+```
+
+**Возвращает:** `{ action: 'confirm' | 'cancel' | 'edit' | 'json' | 'exclude', excludedIndices?: number[] }`
+
+---
+
+### `showCreationPreview(issues: IssueDraft[], context: CreationContext): Promise<PreviewResult>`
+
+**Главная функция превью создания** — вызывается перед ЛЮБЫМ созданием задач.
+
+**Параметры:**
+- `issues` — массив черновиков задач с полными полями
+- `context` — `{ mode: 'single' | 'draft-full' | 'draft-bt-story' | 'subtask', parentKey?: string, epicKey?: string }`
+
+**Логика:**
+1. Рендерит `renderPreviewTable(issues)`
+2. Если `mode` в `['draft-full', 'draft-bt-story']` — рендерит `renderHierarchyTree(issues, mode)`
+3. Вызывает `confirmAction()` с набором `creation`
+4. Возвращает `{ action, excludedIndices? }`
+
+**Интеграция:** вызывается в конце сбора полей, перед вызовами MCP.
+
+---
+
+### Последовательное создание задач (`createIssuesSequentially`)
+
+> **Важно:** НЕ используем `jira_batch_create_issues` для создания иерархий. Используем последовательные вызовы `jira_create_issue`, чтобы корректно резолвить `parent` и `epicLink` от уже созданных задач.
+
+```js
+async function createIssuesSequentially(issues: IssueDraft[], context: CreationContext) {
+  const created = [];
+  const keyMap = {}; // локальный индекс -> реальный Jira key
+  
+  for (let i = 0; i < issues.length; i++) {
+    const issue = { ...issues[i] };
+    
+    // Резолвим epicLink/parent через keyMap
+    if (issue.epicLink && issue.epicLink.startsWith('#')) {
+      const refIndex = parseInt(issue.epicLink.slice(1)) - 1;
+      issue.epicLink = keyMap[refIndex] || issue.epicLink;
+    }
+    if (issue.additional_fields) {
+      const fields = JSON.parse(issue.additional_fields);
+      if (fields.parent && fields.parent.startsWith('#')) {
+        const refIndex = parseInt(fields.parent.slice(1)) - 1;
+        fields.parent = keyMap[refIndex] || fields.parent;
+        issue.additional_fields = JSON.stringify(fields);
+      }
+    }
+    
+    const result = await mcp.jira_create_issue(issue);
+    keyMap[i] = result.key;
+    created.push({ ...issue, key: result.key, url: `https://jira.example.com/browse/${result.key}` });
+  }
+  
+  return created;
+}
+```
+
+**Ссылки в черновиках:** при подготовке draft-режимов используем временные референсы `#1`, `#2` вместо реальных ключей для `epicLink` и `additional_fields.parent`. При создании они резолвятся в реальные ключи.
+
+---
+
 ## MCP инструменты, используемые навыком
 
 | Операция | Инструмент |
@@ -540,6 +735,8 @@ jira_create_issue({
 | Спринты доски | `mcp-atlassian.jira_get_sprints_from_board` |
 | Поля создания | `mcp-atlassian.jira_get_create_fields` |
 | Удаление задачи | `mcp-atlassian.jira_delete_issue` |
+| Редактирование задачи | `mcp-atlassian.jira_edit_issue` |
+| Получить задачу | `mcp-atlassian.jira_get_issue` |
 
 ---
 
@@ -590,6 +787,119 @@ jira_create_issue({
 - Удалять задачи без показа сводной таблицы
 - Удалять задачи без явного подтверждения пользователя
 - Использовать `jira_batch_create_issues` или другие batch-методы для удаления (MCP не поддерживает batch delete)
+
+---
+
+## Редактирование задач (Edit Confirmation)
+
+> **Доступ через меню:** при просмотре/поиске задачи добавляется опция «Редактировать» → запускает процесс редактирования с превью diff.
+
+### Процесс редактирования
+
+1. **Выбор задачи** — пользователь указывает ключ задачи (через поиск или меню «Просмотр задачи» → «Редактировать»)
+2. **Загрузка текущего состояния** — `jira_get_issue(KEY)` для получения всех полей
+3. **Интервью с дефолтами** — агент запрашивает новые значения, показывая текущие как дефолт (Enter = оставить как есть):
+   - Summary
+   - Description (Wiki + Кратко)
+   - Component
+   - Sprint
+   - Labels
+   - `timetracking_originalestimate`
+   - Epic Link (для Story/BT/Task/Bug/Dev/DevOps/Security/Architecture) — с валидацией обязательности
+4. **ПРЕВЬЮ DIFF + ПОДТВЕРЖДЕНИЕ** — вызов `renderDiffTable(before, after)` + `confirmAction()` с набором `edit`:
+   - Таблица: Поле | Было | Станет
+   - `question()` с вариантами: 💾 Сохранить изменения / ❌ Отменить / 📋 Показать JSON
+5. **При подтверждении** — `jira_edit_issue` с обновлёнными полями
+6. **Результат** — ключ задачи + ссылка на Jira + что изменилось
+
+### Поддерживаемые поля для редактирования
+
+| Поле | Тип | Валидация |
+|------|-----|-----------|
+| `summary` | string | Формат заголовка по типу |
+| `description` | string | Wiki: + Кратко: для родительских типов |
+| `components` | string[] | Из кэша компонентов |
+| `sprint` | string | Из кэша спринтов |
+| `labels` | string[] | Произвольные |
+| `timetracking_originalestimate` | string | Jira duration format |
+| `epicLink` | string | Обязателен для Story/BT/Task/Bug/Dev/DevOps/Security/Architecture |
+
+### Особенности
+
+- **Epic Link** — при редактировании можно изменить эпик или убрать (если тип позволяет). Для типов с обязательным Epic Link — нельзя убрать без смены типа.
+- **timetracking_originalestimate** — можно обновить оценку времени, указав новое значение или `0` для сброса.
+- **Subtasks** — редактирование подзадач происходит так же (parent не меняется).
+
+---
+
+## Улучшенное подтверждение удаления (Enhanced Delete Confirmation)
+
+### Расширенная сводная таблица
+
+Теперь таблица включает дополнительные колонки:
+
+```
+⚠️ Подтверждение удаления задач
+
+Следующие задачи будут безвозвратно удалены из Jira:
+
+| # | Ключ | Название (Summary) | Тип | Статус | Исполнитель | Подзадачи | Описание (preview) | Ссылка |
+|---|------|-------------------|-----|--------|-------------|-----------|-------------------|--------|
+| 1 | AKDT-12345 | DRAFT: Инициатива | Epic | To Do | — | 4 шт (AKDT-12346, -12347...) | Wiki: ... | 🔗 |
+| 2 | AKDT-12346 | DRAFT: БТ | Task | In Progress | user@example.com | 0 | Wiki: ... | 🔗 |
+| 3 | AKDT-12347 | DRAFT: История | Story | To Do | — | 2 шт (AKDT-12348, -12349) | Wiki: ... | 🔗 |
+
+Всего: 3 задачи
+```
+
+**Новые колонки:**
+- **Статус** — текущий статус задачи (To Do, In Progress, Done, etc.)
+- **Исполнитель** — Assignee (email или «—» если не назначен)
+- **Подзадачи** — количество + ключи первых 3-х (если есть)
+- **Описание (preview)** — первые 80 символов описания
+
+### Каскадное предупреждение
+
+Если удаляемая задача имеет дочерние элементы (подзадачи, связанные Story/BT под Epic):
+
+```
+⚠️ ВНИМАНИЕ: Каскадное удаление!
+
+Удаление Epic (AKDT-12345) приведёт к удалению:
+  - 2 связанных Task (Business Requirement)
+  - 1 Story
+  - 6 подзадач (AnalysisTask, DevTask, TestingTask...)
+
+Всего будет удалено: 10 задач (включая выбранные 3)
+
+Продолжить?
+```
+
+### Вариант «Исключить некоторые» — чеклист
+
+При выборе «⚙️ Исключить некоторые»:
+
+```
+Вопрос: Исключить задачи из удаления (введите номера через запятую, например: 1,3)
+
+Текущий список:
+  1. AKDT-12345 — Epic — DRAFT: Инициатива
+  2. AKDT-12346 — Task — DRAFT: БТ
+  3. AKDT-12347 — Story — DRAFT: История
+
+Ваш выбор: _
+```
+
+После исключения — повторный показ таблицы с оставшимися задачами и запрос подтверждения.
+
+### Реализация
+
+Функция `loadIssueDetailsForDelete(keys: string[])`:
+1. Для каждого ключа — `jira_get_issue(key, fields: 'summary,status,assignee,description,subtasks')`
+2. Для Epic — поиск связанных Story/BT/Task через `jira_search` с `epicLink = KEY`
+3. Формирует массив `IssueDetail[]` для рендера таблицы
+
+---
 
 ## Лицензия
 
