@@ -393,7 +393,8 @@ jira_create_issue({
   summary: "Текст подзадачи",
   description: "Описание...",
   components: "ALOHA.KAPTOXA",
-  additional_fields: '{"parent": "AKDT-2032"}'  // JSON-строка с ключом родителя
+  additional_fields: '{"parent": "AKDT-2032"}',  // JSON-строка с ключом родителя
+  timetracking_originalestimate: "4h"            // оценка времени (опционально)
 })
 ```
 
@@ -406,12 +407,14 @@ jira_create_issue({
 | Создание Sub-task типов (AnalysisTask, DevTask, TestingTask, DesignTask, Defect, Подзадача) | ✅ **РАБОТАЕТ** через `additional_fields` |
 | `jira_link_to_epic` — привязка к Epic ПОСЛЕ создания | ✅ Работает |
 | `jira_create_issue_link` — создание связи между задачами | ✅ Работает (для других типов связей) |
+| `timetracking_originalestimate` — оценка времени при создании | ✅ **РАБОТАЕТ** (опционально, интерактивно) |
 
 ### Как создавать подзадачи через MCP:
 
 1. `issue_type` — точное локализованное название из `issueTypes.subtask` (например: "Подзадача", "Дефект", "Задача на анализ", "Задача на разработку", "Задача на тестирование", "Задача на дизайн")
 2. `additional_fields` — **JSON-строка** (не объект!) с полем `parent`: `'{"parent": "AKDT-12345"}'`
-3. Остальные поля — как обычно (`summary`, `description`, `components`, `sprint`)
+3. `timetracking_originalestimate` — оценка времени (опционально, формат Jira duration: `1h 30m`, `4h`, `2d`, `30m`)
+4. Остальные поля — как обычно (`summary`, `description`, `components`, `sprint`)
 
 ### Меню создания подзадач:
 

@@ -25,7 +25,8 @@
   "fields": {
     "parent": { "required": true, "source": "mcp_search", "jql": "issuetype in (Story, Bug) AND project = {projectKey}" },
     "component": { "required": true, "source": "inherit_parent" },
-    "sprint": { "required": true, "source": "inherit_parent" }
+    "sprint": { "required": true, "source": "inherit_parent" },
+    "timetracking_originalestimate": { "required": false, "source": "user_input", "format": "duration", "placeholder": "1h 30m, 4h, 2d" }
   },
   "mcp": {
     "createTool": "jira_create_issue",

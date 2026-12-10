@@ -108,12 +108,12 @@
         "parent": {
           "type": "array",
           "items": { "type": "string" },
-          "default": ["summary", "description", "epicLink", "component", "sprint"]
+          "default": ["summary", "description", "epicLink", "component", "sprint", "timetracking_originalestimate"]
         },
         "subtask": {
           "type": "array",
           "items": { "type": "string" },
-          "default": ["summary", "component"]
+          "default": ["summary", "component", "timetracking_originalestimate"]
         }
       }
     },

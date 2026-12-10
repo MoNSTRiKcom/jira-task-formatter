@@ -345,6 +345,27 @@ jira_create_issue({
 | `/jira-task validate` | Валидация JSON задачи |
 | `/jira-task preview` | Превью без создания в Jira |
 | `/jira-task refresh-cache` | Обновить кэш компонентов/эпиков/спринтов через MCP |
+| `/jira-task estimate` | Установить/показать оценку времени (timetracking_originalestimate) для задачи |
+
+### Time Tracking Estimation (timetracking_originalestimate)
+
+При создании задач (всех типов: Epic, Story, Task, Bug, подзадачи) агент **интерактивно запрашивает** оценку времени:
+
+```
+Вопрос: Оценка времени (timetracking_originalestimate, опционально):
+Примеры: 1h 30m, 4h, 2d, 30m
+Оставьте пустым для пропуска.
+```
+
+- **Формат**: стандартный Jira duration (`w` — недели, `d` — дни, `h` — часы, `m` — минуты)
+- **Примеры**: `1h 30m`, `4h`, `2d`, `30m`, `1w 2d`
+- **Поле опционально** — пользователь может нажать Enter для пропуска
+- Значение передаётся в Jira через поле `timetracking_originalestimate` при создании задачи
+- Для подзадач оценка также запрашивается (наследуется от родителя если не указана явно)
+
+**Быстрая команда `/jira-task estimate`**:
+- Без аргументов — показывает текущую оценку для задачи (требует ключ задачи)
+- С аргументом — устанавливает оценку: `/jira-task estimate AKDT-123 4h`
 
 ## Типы задач и форматы заголовков (Summary)
 
@@ -370,6 +391,20 @@ Wiki: {wikiUrl}
 
 Кратко: {brief}
 ```
+
+### Оценка времени (timetracking_originalestimate)
+
+При создании **любой задачи** (Epic, Story, Task, Bug, подзадачи) после ввода описания агент запрашивает:
+
+```
+Вопрос: Оценка времени (timetracking_originalestimate, опционально):
+Примеры: 1h 30m, 4h, 2d, 30m
+Оставьте пустым для пропуска.
+```
+
+- Пользователь вводит оценку в формате Jira duration (`w`/`d`/`h`/`m`) или пропускает (Enter)
+- Значение передаётся в `jira_create_issue` через поле `timetracking_originalestimate`
+- Для подзадач оценка также запрашивается индивидуально
 
 ## Черновики (упрощенные)
 
@@ -466,12 +501,13 @@ jira_create_issue({
 - `component` — компонент (из `defaultComponent` в конфиге, если задан, иначе из кэша проекта; при отсутствии — запрашивается при создании)
 - `sprint` — спринт (из кэша доски)
 - `epicLink` — **ОБЯЗАТЕЛЕН для Story, Business Requirement (BT), Task, Bug, Development, DevOps, Security Task, Architecture**. Выбор из существующих эпиков через MCP поиск. **Без epicLink создание запрещено.**
+- `timetracking_originalestimate` — оценка времени (опционально, запрашивается интерактивно). Формат: Jira duration (`1h 30m`, `4h`, `2d`, `30m`, `1w 2d`)
 
 > ⚠️ **Правило иерархии:** Story (История) и Бизнес-требование (BT) **всегда** должны принадлежать к Epic. Создание без указания Epic Link блокируется валидацией. Epic — единственный тип, который может существовать без родителя.
 
 **Подзадачи (DevTask, AnalysisTask, SubTask, TestingTask, DesignTask, Defect):**
 - ✅ **СОЗДАЮТСЯ ЧЕРЕЗ MCP** с параметром `additional_fields: '{"parent": "KEY_РОДИТЕЛЯ"}'`
-- Поля: `summary`, `description`, `component` (из `defaultComponent` или кэша), `parent` (ключ родителя, передаётся в `additional_fields`), `sprint` (наследуется от родителя или берётся из кэша), `epicLink` (не нужен — наследуется через parent)
+- Поля: `summary`, `description`, `component` (из `defaultComponent` или кэша), `parent` (ключ родителя, передаётся в `additional_fields`), `sprint` (наследуется от родителя или берётся из кэша), `epicLink` (не нужен — наследуется через parent), `timetracking_originalestimate` — оценка времени (опционально, запрашивается интерактивно)
 
 ## Валидация
 
