@@ -1,0 +1,102 @@
+# Changelog
+
+All notable changes to this project will be documented in this file.
+
+The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
+and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
+
+## [2.0.9] - 2026-12-10
+
+### Added
+- **Time Tracking Estimation** (`timetracking_originalestimate`) support for all issue types
+  - Interactive prompt during issue creation: "Оценка времени (timetracking_originalestimate, опционально): Примеры: 1h 30m, 4h, 2d, 30m"
+  - Standard Jira duration format: w/d/h/m (weeks/days/hours/minutes)
+  - Optional field — press Enter to skip
+  - Works for ALL issue types: Epic, Story, Task, Bug, and all 6 subtask types (devtask, analysistask, testingtask, designtask, defect, subtask)
+- New command: `/jira-task estimate [KEY] [DURATION]` to set/show time estimates
+
+### Changed
+- **config/schema.json**: Added `timetracking_originalestimate` to requiredFields defaults for parent and subtask types
+- **10 template files** (templates/*.json): Added `timetracking_originalestimate` field with `source: "user_input"`, `format: "duration"`
+- **SKILL.md**: Added Time Tracking Estimation section, updated quick commands table, updated field documentation
+- **.opencode/command/jira-task.md**: Added example usage, capability row, updated MCP creation instructions
+
+## [2.0.8] - 2026-12-10
+
+### Added
+- **SEO Documentation** (6 files):
+  - `docs/comparison.md` — Comparison with alternatives
+  - `docs/hierarchy.md` — Issue hierarchy guide
+  - `docs/mcp-setup.md` — MCP Atlassian setup guide
+  - `docs/issue-types.md` — Issue types reference
+  - `blog/automate-jira-tickets.md` — Blog post on automation
+  - `blog/create-opencode-skill.md` — Blog post on creating OpenCode skills
+- Package.json: Added `docs/` and `blog/` to files array
+
+### Changed
+- **README files** (4 languages): Removed version pins from npx examples (`npx @aloha_kaptoxa/jira-task-formatter@latest` → `npx @aloha_kaptoxa/jira-task-formatter`)
+- **bin/install.js**: Fixed symlink execution for npm link / global install using `fs.realpathSync(process.argv[1])`
+
+### Fixed
+- Symlink resolution for import.meta.url comparison (Cyrillic path support)
+- Import.meta.url check using new URL() constructor
+
+## [2.0.7] - 2026-12-09
+
+### Added
+- **MCP Verification** enabled by default with `--verify-mcp=false` to disable
+- **Dry-run mode** (`--dry-run`) showing all operations with 🔍 [DRY-RUN] prefix
+- **Verify MCP command** (`verify-mcp`) to check Atlassian MCP configuration
+- **CLI flag parsing** supporting both `--agent=opencode` and `--agent opencode` formats
+
+### Changed
+- Removed postinstall script (breaks interactive npx)
+- Bin path: "bin/install.js" without ./
+
+### Testing
+- Added 24 unit tests with vitest (all passing)
+
+## [2.0.6] - 2026-12-08
+
+### Fixed
+- URL-encoded path comparison for import.meta.url
+- --key=value flag parsing for CLI arguments
+
+## [2.0.5] - 2026-12-07
+
+### Added
+- Dry-run mode
+- MCP verification
+- Unit test suite (vitest)
+
+## [2.0.4] - 2026-12-06
+
+### Added
+- Universal installer for OpenCode, Claude Code, Cursor, Hermes, Codex
+- MCP Atlassian integration for Jira issue creation
+- Interactive CLI with templates for 10 issue types
+
+## [2.0.3] - 2026-12-05
+
+### Added
+- SETUP.md translations (RU, ZH, ES) with Windows install guide
+
+## [2.0.2] - 2026-12-04
+
+### Added
+- Enforce Epic Link requirement for Story and BT issue types
+
+## [2.0.1] - 2026-12-03
+
+### Added
+- Draft commands (epic, story, full, bt-story)
+- Updated all README files for new draft commands
+
+## [2.0.0] - 2026-12-02
+
+### Added
+- Initial release: Jira Task Formatter with slash command `/jira-task`
+- 10 issue type templates (Epic, Story, Task, Bug, DevTask, AnalysisTask, TestingTask, DesignTask, Defect, Subtask)
+- Hierarchical issue creation (Epic → BT → Story → Subtasks)
+- MCP Atlassian integration
+- Multi-language support (EN, RU, ZH, ES)
