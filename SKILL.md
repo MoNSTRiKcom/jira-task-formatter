@@ -720,7 +720,11 @@ async function createIssuesSequentially(issues: IssueDraft[], context: CreationC
 }
 ```
 
-**Ссылки в черновиках:** при подготовке draft-режимов используем временные референсы `#1`, `#2` вместо реальных ключей для `epicLink` и `additional_fields.parent`. При создании они резолвятся в реальные ключи.
+**Ссылки в черновиках:** при подготовке draft-режимов используем временные референсы `#1`, `#2` для Epic и `additional_fields.parent`. Для BT и Story Epic Link передаётся через `additional_fields` (`{"epicKey":"EPIC-KEY"}` или `{"epic_link":"EPIC-KEY"}`) либо устанавливается отдельным вызовом `jira_link_to_epic` после создания. Верхнеуровневое поле `epicLink` не является параметром `jira_create_issue` и не должно использоваться как единственный способ связи.
+
+### Обязательная проверка иерархии после создания
+
+После создания `draft full` или `draft bt-story` агент обязан создать Epic первым, передать его реальный ключ в Epic Link BT и Story, создать подзадачи с `parent` Story, затем создать связь Story → BT через `jira_create_issue_link` и повторно проверить Epic Link через `jira_get_issue` или `jira_search`. Если Epic Link отсутствует, нужно вызвать `jira_link_to_epic` для BT и Story и проверить ещё раз. Одна Issue Link Story → BT не заменяет Epic Link.
 
 ---
 

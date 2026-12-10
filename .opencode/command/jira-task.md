@@ -100,7 +100,7 @@ arguments:
 5. **Подзадача "Задача на анализ"** — под Story
 6. **Подзадача "Задача на разработку"** — под Story
 
-> **Важно:** Подзадачи создаются через `additional_fields` как JSON-строка с `parent`. Формат: `additional_fields: '{"parent": "AKDT-12345"}'`, `issue_type` = точное название из `issueTypes.subtask` (например, "Задача на анализ", "Задача на разработку"). Работает для всех Sub-task типов.
+> **Важно:** Подзадачи создаются через `additional_fields` как JSON-строка с `parent`. Для BT и Story Epic Link передаётся через `additional_fields` (`{"epicKey":"EPIC-KEY"}` или `{"epic_link":"EPIC-KEY"}`), а после создания проверяется и при необходимости восстанавливается через `jira_link_to_epic`. Одна Issue Link Story → BT не заменяет Epic Link.
 
 ---
 
