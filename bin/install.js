@@ -472,7 +472,7 @@ Usage: npx @aloha_kaptoxa/jira-task-formatter [command] [options]
 
 Commands:
   install [agent] [dir]     Install skill to agent (default: interactive)
-  uninstall [agent] [dir]   Uninstall skill from agent (use --agent=all for all)
+  uninstall [agent] [dir]   Uninstall skill from agent (default: all agents)
   list                      List detected agents
   verify-mcp                Check MCP Atlassian configuration
   --help, -h                Show this help
@@ -498,6 +498,7 @@ Examples:
   npx @aloha_kaptoxa/jira-task-formatter install --agent=all
   npx @aloha_kaptoxa/jira-task-formatter install --dry-run
   npx @aloha_kaptoxa/jira-task-formatter install cursor ~/.cursor/rules
+  npx @aloha_kaptoxa/jira-task-formatter uninstall
   npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=claudecode
   npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=all
   npx @aloha_kaptoxa/jira-task-formatter list
@@ -714,12 +715,14 @@ async function main() {
         break;
 
       case 'uninstall':
-        if (agentFlag === 'all') {
+        // Default to 'all' if no agent specified for uninstall
+        const uninstallAgent = agentFlag || 'all';
+        if (uninstallAgent === 'all') {
           await runUninstallAll();
-        } else if (agentFlag && AGENTS[agentFlag]) {
-          await runUninstall(agentFlag, targetDir);
+        } else if (AGENTS[uninstallAgent]) {
+          await runUninstall(uninstallAgent, targetDir);
         } else {
-          console.error('Specify agent to uninstall from: --agent=<name> (or --agent=all for all detected agents)');
+          console.error(`Unknown agent: ${uninstallAgent}`);
           process.exit(1);
         }
         break;
