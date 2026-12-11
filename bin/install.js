@@ -567,7 +567,16 @@ async function runUninstall(agentKey, targetDir) {
         removedAny = true;
       }
     }
-  } else {
+  } else if (agentKey === 'cursor') {
+    const rulesDir = agent.rulesDir();
+    const file = targetDir || path.join(rulesDir, 'jira-task-formatter.mdc');
+    
+    if (fs.existsSync(file)) {
+      fs.rmSync(file, { force: true });
+      console.log(`  ✓ Removed: ${file}`);
+      removedAny = true;
+    }
+  } else if (agent.skillsDir) {
     const skillsDir = agent.skillsDir();
     const dir = targetDir || path.join(skillsDir, SKILL_NAME);
     
@@ -602,8 +611,13 @@ async function runUninstallAll() {
       let checkPath;
       if (key === 'claudecode') {
         checkPath = path.join(agent.skillsDir(), 'jira-task.md');
-      } else {
+      } else if (key === 'cursor') {
+        // Cursor uses rulesDir, not skillsDir
+        checkPath = path.join(agent.rulesDir(), 'jira-task-formatter.mdc');
+      } else if (agent.skillsDir) {
         checkPath = path.join(agent.skillsDir(), SKILL_NAME);
+      } else {
+        continue; // skip agents without skillsDir
       }
       if (fs.existsSync(checkPath)) {
         console.log(`\n🔧 Found installation in ${agent.name} (not detected), removing...`);
