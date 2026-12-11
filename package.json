@@ -1,6 +1,6 @@
 {
   "name": "@aloha_kaptoxa/jira-task-formatter",
-  "version": "2.0.10",
+  "version": "2.1.0",
   "description": "Jira Task Formatter - Universal installer for OpenCode, Claude Code, Cursor, Hermes, Codex. Create Jira issues via MCP Atlassian. Command: /jira-task",
   "type": "module",
   "bin": {
@@ -67,14 +67,41 @@
     "commitAll": true,
     "sign": false,
     "types": [
-      { "type": "feat", "section": "Added" },
-      { "type": "fix", "section": "Fixed" },
-      { "type": "perf", "section": "Performance" },
-      { "type": "refactor", "section": "Refactored" },
-      { "type": "docs", "section": "Documentation" },
-      { "type": "chore", "section": "Chores", "hidden": false },
-      { "type": "style", "section": "Styles", "hidden": false },
-      { "type": "test", "section": "Tests", "hidden": false }
+      {
+        "type": "feat",
+        "section": "Added"
+      },
+      {
+        "type": "fix",
+        "section": "Fixed"
+      },
+      {
+        "type": "perf",
+        "section": "Performance"
+      },
+      {
+        "type": "refactor",
+        "section": "Refactored"
+      },
+      {
+        "type": "docs",
+        "section": "Documentation"
+      },
+      {
+        "type": "chore",
+        "section": "Chores",
+        "hidden": false
+      },
+      {
+        "type": "style",
+        "section": "Styles",
+        "hidden": false
+      },
+      {
+        "type": "test",
+        "section": "Tests",
+        "hidden": false
+      }
     ]
   }
 }
