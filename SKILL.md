@@ -229,25 +229,38 @@ description: Создание задач в Jira через MCP Atlassian. Ко�
 
 **Драфтовый Epic (epic)** — создаёт Epic с дефолтным заголовком `DRAFT: Инициатива` и описанием-шаблоном (Wiki + Кратко). Пользователь может принять дефолт или ввести своё.
 
-**История под Epic (story)** — агент запрашивает ключ существующего Epic (например, `AKDT-12345`), затем создаёт Story с дефолтным заголовком `DRAFT: Часть истории инициативы` и `epicLink` на указанный Epic. Пользователь может принять дефолт или ввести своё.
+**История под Epic (story)** — агент запрашивает ключ существующего Epic (например, `AKDT-12345`), затем создаёт Story с дефолтным заголовком `DRAFT: Часть истории инициативы` и Epic Link на указанный Epic через `additional_fields.epicKey`. Пользователь может принять дефолт или ввести своё.
 
-**Полный черновик (full)** — создаёт полную иерархию:
-1. **Epic** — `DRAFT: Инициатива`
-2. **BT (Бизнес-требование)** — `DRAFT: БТ` + Epic Link на Epic
-3. **Story (История)** — `DRAFT: Часть истории инициативы` + Epic Link на Epic
+**Полный черновик (full)** — создаёт полную иерархию в режиме **автозаполнения** (без промптов для полей):
+1. **Epic** — `DRAFT: Инициатива` (дефолт из шаблона)
+2. **BT (Бизнес-требование)** — `DRAFT: БТ` + Epic Link на Epic (через `additional_fields.epicKey`)
+   - **Тип задачи** берётся **точно из конфига** `issueTypes.parent` (например, "Бизнес-требование")
+3. **Story (История)** — `DRAFT: Часть истории инициативы` + Epic Link на Epic (через `additional_fields.epicKey`)
+   - **Тип задачи** берётся **точно из конфига** `issueTypes.parent` (например, "История")
 4. **Issue Link Story → BT** — тип "Родитель-потомок" (10401)
 5. **Подзадача "Задача на анализ"** — под Story (parent = Story)
+   - **Тип подзадачи** из `issueTypes.subtask` (например, "Задача на анализ")
 6. **Подзадача "Задача на разработку"** — под Story (parent = Story)
+   - **Тип подзадачи** из `issueTypes.subtask` (например, "Задача на разработку")
 
-**BT + Story (bt-story)** — создаёт BT и Story под существующим Epic:
-1. Агент запрашивает ключ существующего Epic
-2. **BT (Бизнес-требование)** — `DRAFT: БТ` + Epic Link на Epic
-3. **Story (История)** — `DRAFT: Часть истории инициативы` + Epic Link на Epic
+**BT + Story (bt-story)** — создаёт BT и Story под существующим Epic в режиме **автозаполнения**:
+1. Агент запрашивает **только** ключ существующего Epic
+2. **BT (Бизнес-требование)** — `DRAFT: БТ` + Epic Link на Epic (через `additional_fields.epicKey`)
+   - **Тип** из `issueTypes.parent` (например, "Бизнес-требование")
+3. **Story (История)** — `DRAFT: Часть истории инициативы` + Epic Link на Epic (через `additional_fields.epicKey`)
+   - **Тип** из `issueTypes.parent` (например, "История")
 4. **Issue Link Story → BT** — тип "Родитель-потомок" (10401)
 5. **Подзадача "Задача на анализ"** — под Story
+   - **Тип** из `issueTypes.subtask` (например, "Задача на анализ")
 6. **Подзадача "Задача на разработку"** — под Story
+   - **Тип** из `issueTypes.subtask` (например, "Задача на разработку")
 
-> **Важно:** Подзадачи создаются через `additional_fields` как JSON-строка с `parent`. Формат: `additional_fields: '{"parent": "AKDT-12345"}'`, `issue_type` = точное название из `issueTypes.subtask` (например, "Задача на анализ", "Задача на разработку"). Работает для всех Sub-task типов.
+> **Важно:**
+> - Для BT и Story Epic Link передаётся через `additional_fields.epicKey` (НЕ верхнеуровневое `epicLink`). После создания проверяется через `jira_get_issue` и при необходимости восстанавливается через `jira_link_to_epic`.
+> - Тип задачи для BT берётся **точно из конфига** `issueTypes.parent`, а не хардкодится из JSON шаблона.
+> - Подзадачи создаются через `additional_fields` с `parent`. Тип подзадачи — точно из `issueTypes.subtask`.
+> - Одна Issue Link Story → BT **НЕ** заменяет Epic Link.
+> - **Epic создается только один раз** (первый элемент иерархии). BT и Story ссылаются на него через реф `#1`.
 
 ---
 
@@ -450,34 +463,46 @@ Wiki: {wikiUrl}
 **Компонент** — берётся из `defaultComponent` в `.jira-config.json`, если задан; иначе из кэша проекта (`cachedComponents`); если не задан нигде — запрашивается у пользователем при создании.
 **Спринт** — берётся из кэша доски (`cachedSprints`, нужен `board_id`)
 
-### Процесс создания черновика (все режимы)
+### Процесс создания черновика
 
-1. **Сбор полей** — агент ведёт интервью для каждой задачи в иерархии (summary, description, component, sprint, timetracking_originalestimate)
-2. **Подготовка черновиков** — формируется массив `IssueDraft[]` с временными референсами (`#1`, `#2`) для epicLink и parent
-3. **ПРЕВЬЮ + ПОДТВЕРЖДЕНИЕ** — вызов `showCreationPreview(issues, context)`:
-   - Таблица всех задач с полями
-   - ASCII-дерево иерархии (для full/bt-story)
-   - `question()` с вариантами: ✅ Создать всё / ❌ Отменить / ✏️ Изменить / 📋 Показать JSON
-4. **При подтверждении** — последовательное создание через `createIssuesSequentially()` с резолвом референсов
-5. **Результат** — таблица созданных задач с ключами и ссылками на Jira
+**Режимы автозаполнения (`draft full`, `draft bt-story`):**
+1. **Загрузка шаблона** — `loadDraftTemplate('full'|'bt-story', config, context)` читает JSON, резолвит `issueType` из конфига
+2. **Автозаполнение** — агент **НЕ запрашивает** поля у пользователя:
+   - `summary` = `default` из шаблона
+   - `component` = `defaultComponent` из конфига
+   - `sprint` = первый активный из `cachedSprints`
+   - `description` = шаблон из конфига
+   - `epicLink` → `additional_fields.epicKey` (через временный реф `#1`)
+3. **Для `draft bt-story`** — спрашивается **только** ключ существующего Epic
+4. **Подготовка черновиков** — `IssueDraft[]` с временными рефами `#1` (Epic), `#2` (BT/Story)
+5. **ПРЕВЬЮ + ПОДТВЕРЖДЕНИЕ** — `showCreationPreview()` с таблицей + ASCII-деревом + `question()`
+6. **При подтверждении** — `createIssuesSequentially()` с пост-проверкой Epic Link
+7. **Результат** — таблица созданных задач с ключами и ссылками на Jira
 
-> **Подзадачи в черновиках:** в режимах `draft full` и `draft bt-story` подзадачи создаются автоматически (Задача на анализ + Задача на разработка под Story). В режимах `draft epic` и `draft story` подзадачи не создаются — используйте меню «Создать задачу» → тип подзадачи.
+**Режимы с интервью (`draft epic`, `draft story`):**
+1. **Сбор полей** — интервью: summary, description, component, sprint, timetracking_originalestimate
+2. **Подготовка черновиков** — `IssueDraft[]` с временными рефами для Epic/parent
+3. **ПРЕВЬЮ + ПОДТВЕРЖДЕНИЕ** — `showCreationPreview()` с таблицей + `question()`
+4. **При подтверждении** — создание через `createIssuesSequentially()` / `jira_create_issue` (Epic Link через `additional_fields.epicKey`)
+5. **Результат** — ключ задачи + ссылка на Jira
+
+> **Подзадачи в черновиках:** в `draft full` и `draft bt-story` создаются автоматически (Задача на анализ + Задача на разработка под Story). В `draft epic` и `draft story` — нет, используйте меню «Создать задачу» → тип подзадачи.
 
 ## Наследование полей (для Story под Epic)
 
 | Поле | Источник |
 |------|----------|
 | Component | Копируется из `defaultComponent` или кэша проекта |
-| Epic Link | **Проставляется автоматически** (пользователь указывает Epic ID, агент передаёт в `epicLink`) |
+| Epic Link | **Проставляется автоматически через `additional_fields.epicKey`** (пользователь указывает Epic ID, агент передаёт в `additional_fields.epicKey`) |
 | Sprint | Берётся из кэша доски (`cachedSprints`) |
 | Labels | Добавляется `draft` |
 
-## ⚠️ Важно: Epic Link проставляется автоматически
+## ⚠️ Важно: Epic Link проставляется автоматически через additional_fields.epicKey
 
 В режиме `draft story`:
 - Пользователь указывает ключ существующего Epic (например, `AKDT-12345`)
-- Агент создаёт Story с `epicLink` на указанный Epic через `jira_create_issue`
-- Ключ Epic известен до создания, поэтому `epicLink` проставляется **автоматически**
+- Агент создаёт Story с Epic Link на указанный Epic через `additional_fields.epicKey` в `jira_create_issue`
+- Ключ Epic известен до создания, поэтому Epic Link проставляется **автоматически**
 
 ## ✅ Подзадачи (Sub-task) ПОДДЕРЖИВАЮТСЯ MCP
 
@@ -499,9 +524,9 @@ jira_create_issue({
 | Возможность | Статус |
 |-------------|--------|
 | Создание Epic, Story, Task, Bug через MCP | ✅ Работает |
-| `epicLink` для Story/Task под Epic | ✅ Работает (автоматически) |
+| Epic Link для Story/Task/BT под Epic | ✅ Работает через `additional_fields.epicKey` (+ фоллбек `jira_link_to_epic`) |
 | Создание Sub-task типов (AnalysisTask, DevTask, TestingTask, DesignTask, Defect, Подзадача) | ✅ **РАБОТАЕТ** через `additional_fields` |
-| `jira_link_to_epic` — привязка к Epic ПОСЛЕ создания | ✅ Работает |
+| `jira_link_to_epic` — привязка к Epic ПОСЛЕ создания | ✅ Работает (фоллбек для Epic Link) |
 | `jira_create_issue_link` — создание связи между задачами | ✅ Работает (для других типов связей) |
 
 ### Как создавать подзадачи через MCP:
@@ -685,23 +710,139 @@ jira_create_issue({
 
 ---
 
-### Последовательное создание задач (`createIssuesSequentially`)
+### Загрузка и обработка draft-шаблонов (`loadDraftTemplate`)
+
+Агент загружает JSON-шаблон из `drafts/{full-draft.json|bt-story-draft.json}` и преобразует его в массив `IssueDraft[]` с резолвом типов задач из конфига.
+
+```js
+async function loadDraftTemplate(templateName: 'full' | 'bt-story', config: JiraConfig, context: DraftContext): Promise<IssueDraft[]> {
+  const templatePath = `drafts/${templateName === 'full' ? 'full-draft.json' : 'bt-story-draft.json'}`;
+  const template = JSON.parse(fs.readFileSync(templatePath, 'utf-8'));
+  
+  const issues: IssueDraft[] = [];
+  
+  for (const item of template.hierarchy) {
+    // Резолвим issue_type из конфига
+    let issueType = item.issueType; // дефолт из JSON
+    
+    if (item.type === 'business_requirement') {
+      // Ищем "Бизнес-требование" или "Business Requirement" в parent типах
+      issueType = config.issueTypes.parent.find(t => t.includes('Бизнес') || t.includes('Business')) || 'Бизнес-требование';
+    } else if (item.type === 'story') {
+      issueType = config.issueTypes.parent.find(t => t === 'История' || t === 'Story') || 'История';
+    } else if (item.type === 'epic') {
+      issueType = config.issueTypes.parent.find(t => t === 'Epic') || 'Epic';
+    } else if (item.type === 'analysis_task') {
+      issueType = config.issueTypes.subtask.find(t => t.includes('анализ') || t.includes('Analysis')) || 'Задача на анализ';
+    } else if (item.type === 'dev_task') {
+      issueType = config.issueTypes.subtask.find(t => t.includes('разработк') || t.includes('Development') || t.includes('Dev')) || 'Задача на разработку';
+    }
+    
+    // Подготавливаем поля
+    const fields: Record<string, any> = {};
+    
+    // Summary
+    let summary = item.summary?.default || '';
+    if (item.summary?.source === 'user_input' || item.summary?.source === 'user_input_optional') {
+      // В автозаполнении (draft full/bt-story) используем default, НЕ спрашиваем пользователя
+      summary = item.summary.default || '';
+    }
+    
+    // Component
+    let component = '';
+    if (item.fields?.component?.source === 'default_component') {
+      component = config.defaultComponent || '';
+    } else if (item.fields?.component?.source === 'inherit') {
+      // Наследуется от родительской задачи (будет заполнено позже)
+      component = '{INHERIT}';
+    }
+    
+    // Sprint
+    let sprint = '';
+    if (item.fields?.sprint?.source === 'user_select') {
+      // В автозаполнении берем первый активный спринт
+      sprint = config.cachedSprints?.find(s => s.state === 'active')?.name || '';
+    } else if (item.fields?.sprint?.source === 'inherit') {
+      sprint = '{INHERIT}';
+    }
+    
+    // Epic Link
+    let epicLink = '';
+    if (item.fields?.epicLink?.source === 'placeholder') {
+      epicLink = item.fields.epicLink.ref; // "{{EPIC_KEY}}" -> будет резолвиться через keyMap
+    }
+    
+    // Parent для подзадач
+    let parent = '';
+    if (item.fields?.parent?.source === 'placeholder') {
+      parent = item.fields.parent.ref; // "{{STORY_KEY}}"
+    }
+    
+    // Description template
+    const description = config.descriptionTemplate 
+      .replace('{wikiUrl}', 'Wiki: TBD')
+      .replace('{brief}', 'Кратко: TBD');
+    
+    const issueDraft: IssueDraft = {
+      issue_type: issueType,
+      summary,
+      description,
+      ...(component && { components: component }),
+      ...(sprint && { sprint }),
+    };
+    
+    // Epic Link через additional_fields.epicKey (НЕ epicLink!)
+    if (epicLink) {
+      issueDraft.additional_fields = JSON.stringify({ epicKey: epicLink });
+    }
+    
+    // Parent для подзадач
+    if (parent) {
+      const af = issueDraft.additional_fields ? JSON.parse(issueDraft.additional_fields) : {};
+      af.parent = parent;
+      issueDraft.additional_fields = JSON.stringify(af);
+    }
+    
+    // Сохраняем метаданные для резолва
+    issueDraft._meta = {
+      key: item.key,
+      level: item.level,
+      type: item.type,
+      parentRef: item.parent,
+      epicLinkRef: epicLink,
+      parentRefField: parent,
+    };
+    
+    issues.push(issueDraft);
+  }
+  
+  return issues;
+}
+```
+
+### Последовательное создание задач (`createIssuesSequentially`) с post-creation verification
 
 > **Важно:** НЕ используем `jira_batch_create_issues` для создания иерархий. Используем последовательные вызовы `jira_create_issue`, чтобы корректно резолвить `parent` и `epicLink` от уже созданных задач.
 
 ```js
-async function createIssuesSequentially(issues: IssueDraft[], context: CreationContext) {
+async function createIssuesSequentially(issues: IssueDraft[], context: CreationContext, config: JiraConfig) {
   const created = [];
   const keyMap = {}; // локальный индекс -> реальный Jira key
   
   for (let i = 0; i < issues.length; i++) {
     const issue = { ...issues[i] };
     
-    // Резолвим epicLink/parent через keyMap
-    if (issue.epicLink && issue.epicLink.startsWith('#')) {
-      const refIndex = parseInt(issue.epicLink.slice(1)) - 1;
-      issue.epicLink = keyMap[refIndex] || issue.epicLink;
+    // Резолвим epicLink/parent через keyMap (временные рефы #1, #2)
+    if (issue._meta?.epicLinkRef && issue._meta.epicLinkRef.startsWith('#')) {
+      const refIndex = parseInt(issue._meta.epicLinkRef.slice(1)) - 1;
+      const resolvedKey = keyMap[refIndex] || issue._meta.epicLinkRef;
+      
+      // Обновляем additional_fields с реальным ключом Epic
+      const af = issue.additional_fields ? JSON.parse(issue.additional_fields) : {};
+      af.epicKey = resolvedKey;
+      issue.additional_fields = JSON.stringify(af);
     }
+    
     if (issue.additional_fields) {
       const fields = JSON.parse(issue.additional_fields);
       if (fields.parent && fields.parent.startsWith('#')) {
@@ -711,20 +852,96 @@ async function createIssuesSequentially(issues: IssueDraft[], context: CreationC
       }
     }
     
+    // Удаляем epicLink верхнего уровня если есть (не используется Jira API)
+    delete issue.epicLink;
+    delete issue._meta;
+    
     const result = await mcp.jira_create_issue(issue);
     keyMap[i] = result.key;
+    
+    // POST-CREATION VERIFICATION: проверяем Epic Link для BT и Story
+    if (issue._meta?.type === 'business_requirement' || issue._meta?.type === 'story') {
+      const epicKey = keyMap[0]; // Epic всегда первый (index 0)
+      if (epicKey) {
+        // Ждём немного и проверяем
+        await new Promise(r => setTimeout(r, 500));
+        const createdIssue = await mcp.jira_get_issue({ key: result.key });
+        
+        // Epic Link в Jira хранится в customfield_10101 (может отличаться)
+        const hasEpicLink = createdIssue.fields?.customfield_10101 || 
+                           createdIssue.fields?.epicLink ||
+                           (createdIssue.fields?.parent && createdIssue.fields.parent.key === epicKey);
+        
+        if (!hasEpicLink) {
+          // Фоллбек: привязываем через jira_link_to_epic
+          await mcp.jira_link_to_epic({ issueKey: result.key, epicKey });
+          
+          // Повторная проверка
+          const verified = await mcp.jira_get_issue({ key: result.key });
+          const verifiedLink = verified.fields?.customfield_10101 || verified.fields?.epicLink;
+          if (!verifiedLink) {
+            console.warn(`⚠️ Epic Link не установился для ${result.key} после фоллбека`);
+          }
+        }
+      }
+    }
+    
     created.push({ ...issue, key: result.key, url: `https://jira.example.com/browse/${result.key}` });
+  }
+  
+  // Создаём Issue Link Story → BT (type 10401)
+  const storyIdx = created.findIndex(c => c._meta?.type === 'story');
+  const btIdx = created.findIndex(c => c._meta?.type === 'business_requirement');
+  if (storyIdx >= 0 && btIdx >= 0) {
+    await mcp.jira_create_issue_link({
+      inwardIssueKey: created[storyIdx].key,
+      outwardIssueKey: created[btIdx].key,
+      linkTypeId: '10401' // Родитель-потомок
+    });
   }
   
   return created;
 }
 ```
 
-**Ссылки в черновиках:** при подготовке draft-режимов используем временные референсы `#1`, `#2` для Epic и `additional_fields.parent`. Для BT и Story Epic Link передаётся через `additional_fields` (`{"epicKey":"EPIC-KEY"}` или `{"epic_link":"EPIC-KEY"}`) либо устанавливается отдельным вызовом `jira_link_to_epic` после создания. Верхнеуровневое поле `epicLink` не является параметром `jira_create_issue` и не должно использоваться как единственный способ связи.
+**Ссылки в черновиках:** при подготовке draft-режимов используем временные референсы `#1`, `#2` для Epic и `additional_fields.parent`. Для BT и Story Epic Link передаётся через `additional_fields.epicKey` (НЕ верхнеуровневое поле `epicLink`). После создания ОБЯЗАТЕЛЬНАЯ проверка через `jira_get_issue` и фоллбек `jira_link_to_epic`.
 
 ### Обязательная проверка иерархии после создания
 
-После создания `draft full` или `draft bt-story` агент обязан создать Epic первым, передать его реальный ключ в Epic Link BT и Story, создать подзадачи с `parent` Story, затем создать связь Story → BT через `jira_create_issue_link` и повторно проверить Epic Link через `jira_get_issue` или `jira_search`. Если Epic Link отсутствует, нужно вызвать `jira_link_to_epic` для BT и Story и проверить ещё раз. Одна Issue Link Story → BT не заменяет Epic Link.
+После создания `draft full` или `draft bt-story` агент обязан:
+1. Создать Epic первым (только один раз!)
+2. Передать его реальный ключ в Epic Link BT и Story через `additional_fields.epicKey`
+3. Создать подзадачи с `parent` Story
+4. Создать связь Story → BT через `jira_create_issue_link` (type 10401)
+5. **Проверить Epic Link через `jira_get_issue`** для BT и Story
+6. Если Epic Link отсутствует — вызвать `jira_link_to_epic` и проверить ещё раз
+7. Одна Issue Link Story → BT **НЕ** заменяет Epic Link
+
+---
+
+## DRAFT FULL — автозаполнение без промптов
+
+**Режим `draft full` и `draft bt-story` работают в режиме автозаполнения:**
+
+1. **Загрузка шаблона** — агент читает `drafts/full-draft.json` или `drafts/bt-story-draft.json` через `loadDraftTemplate()`
+2. **Резолв типов задач** — `issueType` берётся из `config.issueTypes.parent/subtask` (не из JSON!):
+   - `business_requirement` → ищем в `parent` тип с "Бизнес" или "Requirement" (обычно "Бизнес-требование")
+   - `story` → ищем "История" или "Story"
+   - `epic` → "Epic"
+   - `analysis_task` → ищем в `subtask` тип с "анализ" ("Задача на анализ")
+   - `dev_task` → ищем в `subtask` тип с "разработк" ("Задача на разработку")
+3. **Автозаполнение полей** — агент **НЕ запрашивает** у пользователя summary, description, component, sprint:
+   - `summary` = `default` из шаблона (`DRAFT: Инициатива`, `DRAFT: БТ`, `DRAFT: Часть истории инициативы`)
+   - `component` = `defaultComponent` из конфига (`ALOHA.KAPTOXA`)
+   - `sprint` = первый активный из `cachedSprints`
+   - `description` = шаблон из конфига с плейсхолдерами
+   - `epicLink` → конвертируется в `additional_fields.epicKey` (НЕ верхнеуровневое поле)
+4. **Для `draft bt-story`** — агент спрашивает **только** ключ существующего Epic
+5. **Подготовка черновиков** — формируется `IssueDraft[]` с временными рефами `#1`, `#2`
+6. **ПРЕВЬЮ + ПОДТВЕРЖДЕНИЕ** — `showCreationPreview()` с таблицей + ASCII-деревом + `question()`
+7. **При подтверждении** — `createIssuesSequentially()` с post-creation verification Epic Link
+
+> **Критично:** Epic создается **только один раз** (первый элемент иерархии). BT и Story ссылаются на него через реф `#1` → резолвится в реальный ключ. Никаких дубликатов Epic.
 
 ---
 
@@ -741,6 +958,8 @@ async function createIssuesSequentially(issues: IssueDraft[], context: CreationC
 | Удаление задачи | `mcp-atlassian.jira_delete_issue` |
 | Редактирование задачи | `mcp-atlassian.jira_edit_issue` |
 | Получить задачу | `mcp-atlassian.jira_get_issue` |
+| Привязка к Epic | `mcp-atlassian.jira_link_to_epic` |
+| Создать связь задач | `mcp-atlassian.jira_create_issue_link` |
 
 ---
 

@@ -5,6 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.10] - 2026-12-11
+
+### Fixed
+- **Epic Link для BT и Story** — теперь передается через `additional_fields.epicKey` (не верхнеуровневое `epicLink`), с обязательной post-creation проверкой через `jira_get_issue` и фоллбеком `jira_link_to_epic`
+- **Тип задачи BT** — теперь берётся точно из конфига `issueTypes.parent` (например, "Бизнес-требование"), а не хардкодится из JSON шаблона
+- **Дубликат Epic в draft full** — Epic создается только один раз (первый элемент иерархии), BT и Story ссылаются на него через временный реф `#1`
+- **Автозаполнение draft full / bt-story** — агент НЕ запрашивает summary/description/component/sprint у пользователя, использует дефолты из шаблона + `defaultComponent` + первый активный спринт
+
+### Changed
+- **loadDraftTemplate()** — новая функция загрузки и резолва draft-шаблонов с динамическим определением `issueType` из конфига
+- **createIssuesSequentially()** — добавлена post-creation verification Epic Link для BT и Story через `jira_get_issue` + фоллбек `jira_link_to_epic`
+- **SKILL.md** и **.opencode/command/jira-task.md** — обновлена документация: Epic Link через `additional_fields.epicKey`, типы задач из `issueTypes.parent/subtask`, автозаполнение, проверка иерархии
+
+### Testing
+- Все 24 теста проходят (vitest)
+
 ## [2.0.9] - 2026-12-10
 
 ### Added

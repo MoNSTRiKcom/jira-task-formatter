@@ -5,7 +5,7 @@ import * as path from 'path';
 import * as os from 'os';
 
 const SKILL_NAME = 'jira-task-formatter';
-const SKILL_VERSION = '2.0.9';
+const SKILL_VERSION = '2.0.10';
 
 const AGENTS = {
   opencode: {
@@ -472,7 +472,7 @@ Usage: npx @aloha_kaptoxa/jira-task-formatter [command] [options]
 
 Commands:
   install [agent] [dir]     Install skill to agent (default: interactive)
-  uninstall [agent] [dir]   Uninstall skill from agent
+  uninstall [agent] [dir]   Uninstall skill from agent (use --agent=all for all)
   list                      List detected agents
   verify-mcp                Check MCP Atlassian configuration
   --help, -h                Show this help
@@ -483,7 +483,7 @@ Agents:
   cursor         Cursor (default: ~/.cursor/rules)
   hermes         Hermes (default: ~/.hermes/skills)
   codex          Codex/OpenAI (default: ~/.codex/skills)
-  all            Install to all detected agents
+  all            Install/uninstall to/from all detected agents
 
 Options:
   --agent <name>     Target agent (opencode|claudecode|cursor|hermes|codex|all)
@@ -498,7 +498,8 @@ Examples:
   npx @aloha_kaptoxa/jira-task-formatter install --agent=all
   npx @aloha_kaptoxa/jira-task-formatter install --dry-run
   npx @aloha_kaptoxa/jira-task-formatter install cursor ~/.cursor/rules
-  npx @aloha_kaptoxa/jira-task-formatter uninstall claudecode
+  npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=claudecode
+  npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=all
   npx @aloha_kaptoxa/jira-task-formatter list
   npx @aloha_kaptoxa/jira-task-formatter verify-mcp
   `);
@@ -552,32 +553,71 @@ async function runUninstall(agentKey, targetDir) {
     throw new Error(`Unknown agent: ${agentKey}`);
   }
 
-  let dir;
+  let removedAny = false;
+  
   if (agentKey === 'claudecode') {
-    dir = targetDir || path.join(agent.skillsDir(), 'jira-task.md');
+    const dir = targetDir || path.join(agent.skillsDir(), 'jira-task.md');
     const cmdDir = targetDir || path.join(agent.commandsDir(), 'jira-task.md');
     const supportDir = path.join(agent.skillsDir(), 'jira-task-support');
     
-    let removed = false;
     for (const d of [dir, cmdDir, supportDir]) {
       if (fs.existsSync(d)) {
         fs.rmSync(d, { recursive: true, force: true });
         console.log(`  ✓ Removed: ${d}`);
-        removed = true;
+        removedAny = true;
       }
     }
-    if (!removed) console.log(`  ⚠ Not found`);
   } else {
     const skillsDir = agent.skillsDir();
-    dir = targetDir || path.join(skillsDir, SKILL_NAME);
+    const dir = targetDir || path.join(skillsDir, SKILL_NAME);
     
     if (fs.existsSync(dir)) {
       fs.rmSync(dir, { recursive: true, force: true });
       console.log(`  ✓ Removed: ${dir}`);
-    } else {
-      console.log(`  ⚠ Not found at ${dir}`);
+      removedAny = true;
     }
   }
+  
+  if (!removedAny) {
+    console.log(`  ⚠ Not found for ${agent.name}`);
+  }
+  
+  return removedAny;
+}
+
+async function runUninstallAll() {
+  const available = detectAvailableAgents();
+  let anyRemoved = false;
+  
+  for (const agent of available) {
+    console.log(`\n🔧 Uninstalling from ${agent.name}...`);
+    const removed = await runUninstall(agent.key);
+    if (removed) anyRemoved = true;
+  }
+  
+  // Also check other known agents that might not be "detected" but have installation
+  for (const [key, agent] of Object.entries(AGENTS)) {
+    if (!available.some(a => a.key === key)) {
+      // Check if installation exists even if agent not detected
+      let checkPath;
+      if (key === 'claudecode') {
+        checkPath = path.join(agent.skillsDir(), 'jira-task.md');
+      } else {
+        checkPath = path.join(agent.skillsDir(), SKILL_NAME);
+      }
+      if (fs.existsSync(checkPath)) {
+        console.log(`\n🔧 Found installation in ${agent.name} (not detected), removing...`);
+        const removed = await runUninstall(key);
+        if (removed) anyRemoved = true;
+      }
+    }
+  }
+  
+  if (!anyRemoved) {
+    console.log('\n⚠ No installations found to remove');
+  }
+  
+  return anyRemoved;
 }
 
 async function main() {
@@ -660,10 +700,12 @@ async function main() {
         break;
 
       case 'uninstall':
-        if (agentFlag && AGENTS[agentFlag]) {
+        if (agentFlag === 'all') {
+          await runUninstallAll();
+        } else if (agentFlag && AGENTS[agentFlag]) {
           await runUninstall(agentFlag, targetDir);
         } else {
-          console.error('Specify agent to uninstall from: --agent=<name>');
+          console.error('Specify agent to uninstall from: --agent=<name> (or --agent=all for all detected agents)');
           process.exit(1);
         }
         break;
