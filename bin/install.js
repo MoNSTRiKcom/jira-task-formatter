@@ -44,6 +44,13 @@ const AGENTS = {
     install: (skillRoot, dest) => installCodex(skillRoot, dest),
     detect: () => fs.existsSync(path.join(os.homedir(), '.codex')),
   },
+  antigravity: {
+    name: 'Antigravity',
+    configDir: () => path.join(os.homedir(), '.gemini', 'config'),
+    skillsDir: () => path.join(os.homedir(), '.gemini', 'config', 'skills'),
+    install: (skillRoot, dest) => installAntigravity(skillRoot, dest),
+    detect: () => fs.existsSync(path.join(os.homedir(), '.gemini', 'config')),
+  },
 };
 
 function getSkillRoot() {
@@ -427,6 +434,54 @@ function installCodex(skillRoot, targetDir) {
   return destination;
 }
 
+// ===== Antigravity =====
+function installAntigravity(skillRoot, targetDir) {
+  const skillsDir = targetDir || AGENTS.antigravity.skillsDir();
+  
+  console.log(`  📦 Installing to Antigravity...`);
+  console.log(`     Skills: ${skillsDir}`);
+
+  dryRunEnsureDir(skillsDir);
+
+  const destination = path.join(skillsDir, SKILL_NAME);
+  
+  if (fs.existsSync(destination)) {
+    dryRunLog('Removing existing installation', destination);
+    dryRunRemoveDir(destination);
+  }
+  dryRunEnsureDir(destination);
+
+  const itemsToCopy = [
+    'SKILL.md',
+    'README.md',
+    'config',
+    'templates',
+    'drafts',
+    '.opencode'
+  ];
+
+  for (const item of itemsToCopy) {
+    const srcPath = path.join(skillRoot, item);
+    const destPath = path.join(destination, item);
+    if (fs.existsSync(srcPath)) {
+      if (fs.statSync(srcPath).isDirectory()) {
+        if (DRY_RUN) {
+          dryRunLog('copyDir', `${srcPath} -> ${destPath}`);
+        } else {
+          copyDir(srcPath, destPath);
+        }
+      } else {
+        dryRunCopyFile(srcPath, destPath);
+      }
+      dryRunLog('copied', item);
+    } else {
+      console.warn(`  ⚠ ${item} not found, skipping`);
+    }
+  }
+
+  return destination;
+}
+
 // ===== Main Install Logic =====
 function detectAvailableAgents() {
   const available = [];
@@ -483,10 +538,11 @@ Agents:
   cursor         Cursor (default: ~/.cursor/rules)
   hermes         Hermes (default: ~/.hermes/skills)
   codex          Codex/OpenAI (default: ~/.codex/skills)
+  antigravity    Antigravity (default: ~/.gemini/config/skills)
   all            Install/uninstall to/from all detected agents
 
 Options:
-  --agent <name>     Target agent (opencode|claudecode|cursor|hermes|codex|all)
+  --agent <name>     Target agent (opencode|claudecode|cursor|hermes|codex|antigravity|all)
   --dir <path>       Custom installation directory
   --yes, -y          Skip confirmations
   --dry-run          Simulate installation without making changes
