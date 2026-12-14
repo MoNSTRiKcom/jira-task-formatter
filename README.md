@@ -1,6 +1,6 @@
 # Jira Task Formatter
 
-**Универсальный навык** для **автоматизации создания задач в Jira** через **MCP Atlassian**. Поддерживает **5 AI-агентов**: OpenCode, Claude Code, Cursor, Hermes, Codex. Команды запускаются в чате — **никакой отдельной консоли и CLI-скриптов** не нужно.
+**Универсальный skill (навык)** для **автоматизации создания задач в Jira** через **MCP Atlassian**. Поддерживает **6 AI-агентов**: OpenCode, Claude Code, Cursor, Hermes, Codex, **Antigravity**. Команды запускаются в чате — **никакой отдельной консоли и CLI-скриптов** не нужно.
 
 ## Почему jira-task-formatter
 
@@ -56,6 +56,7 @@ npx @aloha_kaptoxa/jira-task-formatter verify-mcp
 | **Cursor** | `~/.cursor/rules/jira-task.mdc` + поддержка | `.mdc` правило |
 | **Hermes** | `~/.hermes/skills/jira-task-formatter/` | Нативный скилл |
 | **Codex** | `~/.codex/skills/jira-task-formatter/` + `codex-manifest.json` | Нативный скилл + манифест |
+| **Antigravity** | `~/.gemini/config/skills/jira-task-formatter/` | Нативный скилл |
 
 ### Удаление
 
@@ -63,7 +64,7 @@ npx @aloha_kaptoxa/jira-task-formatter verify-mcp
 # Интерактивный или конкретный агент
 npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=cursor
 
-# По умолчанию — OpenCode
+# По умолчанию — все агенты (включая Antigravity)
 npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 

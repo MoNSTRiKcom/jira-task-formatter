@@ -2,7 +2,7 @@
 
 ### 概览
 
-用于 **Jira 任务自动化** 的 OpenCode 技能，支持正确格式化、验证和 MCP Atlassian 集成。支持 10 种问题类型、**分层草稿**（Epic → BT → Story → Subtasks）和 **批量子任务创建**。直接在聊天中工作，**无需单独控制台和 CLI 脚本**。
+用于 **Jira 任务自动化** 的 OpenCode 技能 (skill)，支持正确格式化、验证和 MCP Atlassian 集成。支持 10 种问题类型、**分层草稿**（Epic → BT → Story → Subtasks）和 **批量子任务创建**。直接在聊天中工作，**无需单独控制台和 CLI 脚本**。支持 **6 个 AI Agent**: OpenCode, Claude Code, Cursor, Hermes, Codex, **Antigravity**。
 
 ### 为什么选择 jira-task-formatter
 
@@ -64,6 +64,7 @@ npx @aloha_kaptoxa/jira-task-formatter install --agent=cursor --dir=~/.cursor/ru
 | **Cursor** | `~/.cursor/rules/jira-task.mdc` + 支持文件 | `.mdc` 规则 |
 | **Hermes** | `~/.hermes/skills/jira-task-formatter/` | 原生技能 |
 | **Codex** | `~/.codex/skills/jira-task-formatter/` + `codex-manifest.json` | 原生技能 + 清单 |
+| **Antigravity** | `~/.gemini/config/skills/jira-task-formatter/` | 原生技能 |
 
 #### 卸载
 
@@ -71,7 +72,7 @@ npx @aloha_kaptoxa/jira-task-formatter install --agent=cursor --dir=~/.cursor/ru
 # 指定代理卸载
 npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=cursor
 
-# 默认 OpenCode
+# 默认 — 所有代理 (包括 Antigravity)
 npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 

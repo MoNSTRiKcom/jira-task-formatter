@@ -25,6 +25,7 @@ Una skill de OpenCode para **automatización de tareas en Jira** con formato cor
 - **Herencia**: Subtasks heredan component, epic link, sprint del padre
 - **Salida**: JSON para API + Markdown para revisión
 - **MCP Atlassian**: Todas las operaciones via herramientas `mcp-atlassian`
+- **6 AI Agents**: OpenCode, Claude Code, Cursor, Hermes, Codex, **Antigravity**
 
 ### Verificación de MCP Atlassian
 
@@ -50,6 +51,10 @@ npx @aloha_kaptoxa/jira-task-formatter install ~/.config/opencode/skills
 #### Desinstalar
 
 ```bash
+# Específico agente
+npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=cursor
+
+# Por defecto — todos los agentes (incluyendo Antigravity)
 npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 

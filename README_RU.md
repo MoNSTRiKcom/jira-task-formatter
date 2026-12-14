@@ -2,7 +2,7 @@
 
 ### Обзор
 
-OpenCode-навык для **автоматизации создания задач в Jira** с правильным форматированием, валидацией и интеграцией через **MCP Atlassian**. Поддерживает 10 типов задач, **иерархические черновики** (Epic → BT → Story → Subtasks) и **пакетное создание подзадач**. Работает прямо в чате — **никакой отдельной консоли и CLI-скриптов** не нужно.
+OpenCode-skill (**навык**) для **автоматизации создания задач в Jira** с правильным форматированием, валидацией и интеграцией через **MCP Atlassian**. Поддерживает 10 типов задач, **иерархические черновики** (Epic → BT → Story → Subtasks) и **пакетное создание подзадач**. Работает прямо в чате — **никакой отдельной консоли и CLI-скриптов** не нужно. Поддерживает **6 AI-агентов**: OpenCode, Claude Code, Cursor, Hermes, Codex, **Antigravity**.
 
 ### Зачем jira-task-formatter
 
@@ -64,6 +64,7 @@ npx @aloha_kaptoxa/jira-task-formatter install --agent=cursor --dir=~/.cursor/ru
 | **Cursor** | `~/.cursor/rules/jira-task.mdc` + поддержка | `.mdc` правило |
 | **Hermes** | `~/.hermes/skills/jira-task-formatter/` | Нативный скилл |
 | **Codex** | `~/.codex/skills/jira-task-formatter/` + `codex-manifest.json` | Нативный скилл + манифест |
+| **Antigravity** | `~/.gemini/config/skills/jira-task-formatter/` | Нативный скилл |
 
 #### Удаление
 
@@ -71,7 +72,7 @@ npx @aloha_kaptoxa/jira-task-formatter install --agent=cursor --dir=~/.cursor/ru
 # Интерактивный или конкретный агент
 npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=cursor
 
-# По умолчанию — OpenCode
+# По умолчанию — все агенты (включая Antigravity)
 npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 
