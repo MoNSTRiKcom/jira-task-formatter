@@ -854,13 +854,16 @@ async function createIssuesSequentially(issues: IssueDraft[], context: CreationC
     
     // Удаляем epicLink верхнего уровня если есть (не используется Jira API)
     delete issue.epicLink;
+    
+    // Сохраняем тип задачи для post-creation verification ПЕРЕД удалением _meta
+    const issueType = issue._meta?.type;
     delete issue._meta;
     
     const result = await mcp.jira_create_issue(issue);
     keyMap[i] = result.key;
     
     // POST-CREATION VERIFICATION: проверяем Epic Link для BT и Story
-    if (issue._meta?.type === 'business_requirement' || issue._meta?.type === 'story') {
+    if (issueType === 'business_requirement' || issueType === 'story') {
       const epicKey = keyMap[0]; // Epic всегда первый (index 0)
       if (epicKey) {
         // Ждём немного и проверяем
@@ -886,12 +889,12 @@ async function createIssuesSequentially(issues: IssueDraft[], context: CreationC
       }
     }
     
-    created.push({ ...issue, key: result.key, url: `https://jira.example.com/browse/${result.key}` });
+    created.push({ ...issue, key: result.key, url: `https://jira.example.com/browse/${result.key}`, _type: issueType });
   }
   
   // Создаём Issue Link Story → BT (type 10401)
-  const storyIdx = created.findIndex(c => c._meta?.type === 'story');
-  const btIdx = created.findIndex(c => c._meta?.type === 'business_requirement');
+  const storyIdx = created.findIndex(c => c._type === 'story');
+  const btIdx = created.findIndex(c => c._type === 'business_requirement');
   if (storyIdx >= 0 && btIdx >= 0) {
     await mcp.jira_create_issue_link({
       inwardIssueKey: created[storyIdx].key,
