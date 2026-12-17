@@ -229,7 +229,7 @@ description: Создание задач в Jira через MCP Atlassian. Ко�
 
 **Драфтовый Epic (epic)** — создаёт Epic с дефолтным заголовком `DRAFT: Инициатива` и описанием-шаблоном (Wiki + Кратко). Пользователь может принять дефолт или ввести своё.
 
-**История под Epic (story)** — агент запрашивает ключ существующего Epic (например, `AKDT-12345`), затем создаёт Story с дефолтным заголовком `DRAFT: Часть истории инициативы` и Epic Link на указанный Epic через `additional_fields.epicKey`. Пользователь может принять дефолт или ввести своё.
+**История под Epic (story)** — агент запрашивает ключ существующего Epic (например, `PROJ-12345`), затем создаёт Story с дефолтным заголовком `DRAFT: Часть истории инициативы` и Epic Link на указанный Epic через `additional_fields.epicKey`. Пользователь может принять дефолт или ввести своё.
 
 **Полный черновик (full)** — создаёт полную иерархию в режиме **автозаполнения** (без промптов для полей):
 1. **Epic** — `DRAFT: Инициатива` (дефолт из шаблона)
@@ -318,12 +318,12 @@ description: Создание задач в Jira через MCP Atlassian. Ко�
 
 ```js
 jira_create_issue({
-  project_key: "AKDT",
+  project_key: "PROJ",
   issue_type: "Подзадача",        // точное локализованное название из issueTypes.subtask
   summary: "Текст подзадачи",
   description: "Описание...",
-  components: "ALOHA.KAPTOXA",
-  additional_fields: '{"parent": "AKDT-2032"}'  // JSON-строка с ключом родителя
+  components: "Backend",
+  additional_fields: '{"parent": "PROJ-2032"}',  // JSON-строка с ключом родителя
   timetracking_originalestimate: "4h"            // оценка времени (опционально)
 })
 ```
@@ -396,7 +396,7 @@ jira_create_issue({
 
 **Быстрая команда `/jira-task estimate`**:
 - Без аргументов — показывает текущую оценку для задачи (требует ключ задачи)
-- С аргументом — устанавливает оценку: `/jira-task estimate AKDT-123 4h`
+- С аргументом — устанавливает оценку: `/jira-task estimate PROJ-123 4h`
 
 ## Типы задач и форматы заголовков (Summary)
 
@@ -500,7 +500,7 @@ Wiki: {wikiUrl}
 ## ⚠️ Важно: Epic Link проставляется автоматически через additional_fields.epicKey
 
 В режиме `draft story`:
-- Пользователь указывает ключ существующего Epic (например, `AKDT-12345`)
+- Пользователь указывает ключ существующего Epic (например, `PROJ-12345`)
 - Агент создаёт Story с Epic Link на указанный Epic через `additional_fields.epicKey` в `jira_create_issue`
 - Ключ Epic известен до создания, поэтому Epic Link проставляется **автоматически**
 
@@ -510,12 +510,12 @@ Wiki: {wikiUrl}
 
 ```js
 jira_create_issue({
-  project_key: "AKDT",
+  project_key: "PROJ",
   issue_type: "Подзадача",        // точное название из issueTypes.subtask конфига
   summary: "Текст подзадачи",
   description: "Описание...",
-  components: "ALOHA.KAPTOXA",
-  additional_fields: '{"parent": "AKDT-2032"}'  // JSON-строка с ключом родителя
+  components: "Backend",
+  additional_fields: '{"parent": "PROJ-2032"}'  // JSON-строка с ключом родителя
 })
 ```
 
@@ -532,7 +532,7 @@ jira_create_issue({
 ### Как создавать подзадачи через MCP:
 
 1. `issue_type` — точное локализованное название из `issueTypes.subtask` (например: "Подзадача", "Дефект", "Задача на анализ", "Задача на разработку", "Задача на тестирование", "Задача на дизайн")
-2. `additional_fields` — **JSON-строка** (не объект!) с полем `parent`: `'{"parent": "AKDT-12345"}'`
+2. `additional_fields` — **JSON-строка** (не объект!) с полем `parent`: `'{"parent": "PROJ-12345"}'`
 3. Остальные поля — как обычно (`summary`, `description`, `components`, `sprint`)
 
 ### Меню создания подзадач:
@@ -569,7 +569,7 @@ jira_create_issue({
 
 Если валидация не прошла — показать ошибки и запросить исправление, не создавая задачу.
 
-## Кеш (config/.jira-config.json)
+## Кеш (.jira-config.json)
 
 Агент поддерживает в `.jira-config.json` кэшированные списки:
 - `cachedComponents` — компоненты проекта (`jira_get_project_components`)
@@ -628,7 +628,7 @@ jira_create_issue({
 ```
 📋 Будет создано (draft bt-story):
 ┌─────────────────────────────────────────────────────────────┐
-│ 1. BT (внешний Epic: AKDT-123)  │ DRAFT: БТ                │
+│ 1. BT (внешний Epic: PROJ-123)  │ DRAFT: БТ                │
 │ 2. STORY                        │ DRAFT: Часть истории     │
 │     └── LINK (Story→BT, 10401)                              │
 │     └── 3. SUBTASK (Analysis)    │ Parent → #2            │
@@ -718,10 +718,16 @@ jira_create_issue({
 async function loadDraftTemplate(templateName: 'full' | 'bt-story', config: JiraConfig, context: DraftContext): Promise<IssueDraft[]> {
   const templatePath = `drafts/${templateName === 'full' ? 'full-draft.json' : 'bt-story-draft.json'}`;
   const template = JSON.parse(fs.readFileSync(templatePath, 'utf-8'));
+  const descTpl = config.descriptionTemplate || 'Wiki: {wikiUrl}\n\nКратко: {brief}';
   
   const issues: IssueDraft[] = [];
   
   for (const item of template.hierarchy) {
+    // Внешний существующий Epic не создаётся заново (ключ передаётся через context.epicKey)
+    if (item.type === 'existing_epic') {
+      continue;
+    }
+
     // Резолвим issue_type из конфига
     let issueType = item.issueType; // дефолт из JSON
     
@@ -738,9 +744,6 @@ async function loadDraftTemplate(templateName: 'full' | 'bt-story', config: Jira
       issueType = config.issueTypes.subtask.find(t => t.includes('разработк') || t.includes('Development') || t.includes('Dev')) || 'Задача на разработку';
     }
     
-    // Подготавливаем поля
-    const fields: Record<string, any> = {};
-    
     // Summary
     let summary = item.summary?.default || '';
     if (item.summary?.source === 'user_input' || item.summary?.source === 'user_input_optional') {
@@ -754,7 +757,7 @@ async function loadDraftTemplate(templateName: 'full' | 'bt-story', config: Jira
       component = config.defaultComponent || '';
     } else if (item.fields?.component?.source === 'inherit') {
       // Наследуется от родительской задачи (будет заполнено позже)
-      component = '{INHERIT}';
+      component = config.defaultComponent || '{INHERIT}';
     }
     
     // Sprint
@@ -763,27 +766,28 @@ async function loadDraftTemplate(templateName: 'full' | 'bt-story', config: Jira
       // В автозаполнении берем первый активный спринт
       sprint = config.cachedSprints?.find(s => s.state === 'active')?.name || '';
     } else if (item.fields?.sprint?.source === 'inherit') {
-      sprint = '{INHERIT}';
+      sprint = config.cachedSprints?.find(s => s.state === 'active')?.name || '{INHERIT}';
     }
     
     // Epic Link
     let epicLink = '';
     if (item.fields?.epicLink?.source === 'placeholder') {
-      epicLink = item.fields.epicLink.ref; // "{{EPIC_KEY}}" -> будет резолвиться через keyMap
+      epicLink = context.epicKey || item.fields.epicLink.ref; // "{{EPIC_KEY}}" или "#1"
     }
     
     // Parent для подзадач
     let parent = '';
     if (item.fields?.parent?.source === 'placeholder') {
-      parent = item.fields.parent.ref; // "{{STORY_KEY}}"
+      parent = item.fields.parent.ref; // "{{STORY_KEY}}" или "#2"
     }
     
     // Description template
-    const description = config.descriptionTemplate 
-      .replace('{wikiUrl}', 'Wiki: TBD')
-      .replace('{brief}', 'Кратко: TBD');
+    const description = descTpl
+      .replace('{wikiUrl}', 'TBD')
+      .replace('{brief}', 'TBD');
     
     const issueDraft: IssueDraft = {
+      project_key: config.projectKey,
       issue_type: issueType,
       summary,
       description,
@@ -827,50 +831,55 @@ async function loadDraftTemplate(templateName: 'full' | 'bt-story', config: Jira
 ```js
 async function createIssuesSequentially(issues: IssueDraft[], context: CreationContext, config: JiraConfig) {
   const created = [];
-  const keyMap = {}; // локальный индекс -> реальный Jira key
+  const keyMap: Record<number, string> = {}; // локальный индекс -> реальный Jira key
+  let createdEpicKey = context.epicKey || '';
+  let createdStoryKey = '';
   
   for (let i = 0; i < issues.length; i++) {
     const issue = { ...issues[i] };
+    const issueType = issue._meta?.type;
     
-    // Резолвим epicLink/parent через keyMap (временные рефы #1, #2)
-    if (issue._meta?.epicLinkRef && issue._meta.epicLinkRef.startsWith('#')) {
-      const refIndex = parseInt(issue._meta.epicLinkRef.slice(1)) - 1;
-      const resolvedKey = keyMap[refIndex] || issue._meta.epicLinkRef;
-      
-      // Обновляем additional_fields с реальным ключом Epic
-      const af = issue.additional_fields ? JSON.parse(issue.additional_fields) : {};
-      af.epicKey = resolvedKey;
-      issue.additional_fields = JSON.stringify(af);
-    }
-    
-    if (issue.additional_fields) {
-      const fields = JSON.parse(issue.additional_fields);
-      if (fields.parent && fields.parent.startsWith('#')) {
-        const refIndex = parseInt(fields.parent.slice(1)) - 1;
-        fields.parent = keyMap[refIndex] || fields.parent;
-        issue.additional_fields = JSON.stringify(fields);
+    // Резолвим epicLink/parent через keyMap (#1, #2) или плейсхолдеры ({{EPIC_KEY}}, {{STORY_KEY}})
+    const af = issue.additional_fields ? JSON.parse(issue.additional_fields) : {};
+    const rawEpicRef = issue._meta?.epicLinkRef || af.epicKey;
+    if (rawEpicRef) {
+      if (rawEpicRef.startsWith('#')) {
+        const refIndex = parseInt(rawEpicRef.slice(1), 10) - 1;
+        af.epicKey = keyMap[refIndex] || createdEpicKey || rawEpicRef;
+      } else if (rawEpicRef === '{{EPIC_KEY}}') {
+        af.epicKey = createdEpicKey || rawEpicRef;
       }
+    }
+    if (af.parent) {
+      if (af.parent.startsWith('#')) {
+        const refIndex = parseInt(af.parent.slice(1), 10) - 1;
+        af.parent = keyMap[refIndex] || af.parent;
+      } else if (af.parent === '{{STORY_KEY}}') {
+        af.parent = createdStoryKey || af.parent;
+      }
+    }
+    if (Object.keys(af).length > 0) {
+      issue.additional_fields = JSON.stringify(af);
     }
     
     // Удаляем epicLink верхнего уровня если есть (не используется Jira API)
     delete issue.epicLink;
-    
-    // Сохраняем тип задачи для post-creation verification ПЕРЕД удалением _meta
-    const issueType = issue._meta?.type;
     delete issue._meta;
     
     const result = await mcp.jira_create_issue(issue);
     keyMap[i] = result.key;
+    if (issueType === 'epic') createdEpicKey = result.key;
+    if (issueType === 'story') createdStoryKey = result.key;
     
     // POST-CREATION VERIFICATION: проверяем Epic Link для BT и Story
     if (issueType === 'business_requirement' || issueType === 'story') {
-      const epicKey = keyMap[0]; // Epic всегда первый (index 0)
+      const epicKey = createdEpicKey || af.epicKey;
       if (epicKey) {
         // Ждём немного и проверяем
         await new Promise(r => setTimeout(r, 500));
         const createdIssue = await mcp.jira_get_issue({ key: result.key });
         
-        // Epic Link в Jira хранится в customfield_10101 (может отличаться)
+        // Примечание: customfield_10101 — дефолт для многих Jira-инстансов (в вашем проекте ID поля может отличаться)
         const hasEpicLink = createdIssue.fields?.customfield_10101 || 
                            createdIssue.fields?.epicLink ||
                            (createdIssue.fields?.parent && createdIssue.fields.parent.key === epicKey);
@@ -889,17 +898,22 @@ async function createIssuesSequentially(issues: IssueDraft[], context: CreationC
       }
     }
     
-    created.push({ ...issue, key: result.key, url: `https://jira.example.com/browse/${result.key}`, _type: issueType });
+    created.push({
+      ...issue,
+      key: result.key,
+      url: result.url || `https://<your-jira-domain>/browse/${result.key}`,
+      _type: issueType
+    });
   }
   
-  // Создаём Issue Link Story → BT (type 10401)
+  // Создаём Issue Link Story → BT (linkTypeId '10401' зависит от настроек вашего инстанса Jira)
   const storyIdx = created.findIndex(c => c._type === 'story');
   const btIdx = created.findIndex(c => c._type === 'business_requirement');
   if (storyIdx >= 0 && btIdx >= 0) {
     await mcp.jira_create_issue_link({
       inwardIssueKey: created[storyIdx].key,
       outwardIssueKey: created[btIdx].key,
-      linkTypeId: '10401' // Родитель-потомок
+      linkTypeId: '10401' // Родитель-потомок (уточните ID связи в вашем Jira)
     });
   }
   
@@ -935,7 +949,7 @@ async function createIssuesSequentially(issues: IssueDraft[], context: CreationC
    - `dev_task` → ищем в `subtask` тип с "разработк" ("Задача на разработку")
 3. **Автозаполнение полей** — агент **НЕ запрашивает** у пользователя summary, description, component, sprint:
    - `summary` = `default` из шаблона (`DRAFT: Инициатива`, `DRAFT: БТ`, `DRAFT: Часть истории инициативы`)
-   - `component` = `defaultComponent` из конфига (`ALOHA.KAPTOXA`)
+   - `component` = `defaultComponent` из конфига (`Backend`)
    - `sprint` = первый активный из `cachedSprints`
    - `description` = шаблон из конфига с плейсхолдерами
    - `epicLink` → конвертируется в `additional_fields.epicKey` (НЕ верхнеуровневое поле)
@@ -981,11 +995,11 @@ async function createIssuesSequentially(issues: IssueDraft[], context: CreationC
 
 | # | Ключ задачи | Название (Summary) | Тип | Ссылка |
 |---|-------------|-------------------|-----|--------|
-| 1 | AKDT-12345 | DRAFT: Инициатива | Epic | https://jira.example.com/browse/AKDT-12345 |
-| 2 | AKDT-12346 | DRAFT: Бизнес требование | Task | https://jira.example.com/browse/AKDT-12346 |
-| 3 | AKDT-12347 | DRAFT: Часть истории инициативы | Story | https://jira.example.com/browse/AKDT-12347 |
-| 4 | AKDT-12348 | DRAFT: Задача на анализ | AnalysisTask | https://jira.example.com/browse/AKDT-12348 |
-| 5 | AKDT-12349 | DRAFT: Задача на разработку | DevTask | https://jira.example.com/browse/AKDT-12349 |
+| 1 | PROJ-12345 | DRAFT: Инициатива | Epic | https://jira.example.com/browse/PROJ-12345 |
+| 2 | PROJ-12346 | DRAFT: Бизнес требование | Task | https://jira.example.com/browse/PROJ-12346 |
+| 3 | PROJ-12347 | DRAFT: Часть истории инициативы | Story | https://jira.example.com/browse/PROJ-12347 |
+| 4 | PROJ-12348 | DRAFT: Задача на анализ | AnalysisTask | https://jira.example.com/browse/PROJ-12348 |
+| 5 | PROJ-12349 | DRAFT: Задача на разработку | DevTask | https://jira.example.com/browse/PROJ-12349 |
 
 Всего: 5 задач
 ```
@@ -1071,9 +1085,9 @@ async function createIssuesSequentially(issues: IssueDraft[], context: CreationC
 
 | # | Ключ | Название (Summary) | Тип | Статус | Исполнитель | Подзадачи | Описание (preview) | Ссылка |
 |---|------|-------------------|-----|--------|-------------|-----------|-------------------|--------|
-| 1 | AKDT-12345 | DRAFT: Инициатива | Epic | To Do | — | 4 шт (AKDT-12346, -12347...) | Wiki: ... | 🔗 |
-| 2 | AKDT-12346 | DRAFT: БТ | Task | In Progress | user@example.com | 0 | Wiki: ... | 🔗 |
-| 3 | AKDT-12347 | DRAFT: История | Story | To Do | — | 2 шт (AKDT-12348, -12349) | Wiki: ... | 🔗 |
+| 1 | PROJ-12345 | DRAFT: Инициатива | Epic | To Do | — | 4 шт (PROJ-12346, -12347...) | Wiki: ... | 🔗 |
+| 2 | PROJ-12346 | DRAFT: БТ | Task | In Progress | user@example.com | 0 | Wiki: ... | 🔗 |
+| 3 | PROJ-12347 | DRAFT: История | Story | To Do | — | 2 шт (PROJ-12348, -12349) | Wiki: ... | 🔗 |
 
 Всего: 3 задачи
 ```
@@ -1091,7 +1105,7 @@ async function createIssuesSequentially(issues: IssueDraft[], context: CreationC
 ```
 ⚠️ ВНИМАНИЕ: Каскадное удаление!
 
-Удаление Epic (AKDT-12345) приведёт к удалению:
+Удаление Epic (PROJ-12345) приведёт к удалению:
   - 2 связанных Task (Business Requirement)
   - 1 Story
   - 6 подзадач (AnalysisTask, DevTask, TestingTask...)
@@ -1109,9 +1123,9 @@ async function createIssuesSequentially(issues: IssueDraft[], context: CreationC
 Вопрос: Исключить задачи из удаления (введите номера через запятую, например: 1,3)
 
 Текущий список:
-  1. AKDT-12345 — Epic — DRAFT: Инициатива
-  2. AKDT-12346 — Task — DRAFT: БТ
-  3. AKDT-12347 — Story — DRAFT: История
+  1. PROJ-12345 — Epic — DRAFT: Инициатива
+  2. PROJ-12346 — Task — DRAFT: БТ
+  3. PROJ-12347 — Story — DRAFT: История
 
 Ваш выбор: _
 ```

@@ -1,173 +1,172 @@
 # Jira Task Formatter
 
-**Универсальный skill (навык)** для **автоматизации создания задач в Jira** через **MCP Atlassian**. Поддерживает **6 AI-агентов**: OpenCode, Claude Code, Cursor, Hermes, Codex, **Antigravity**. Команды запускаются в чате — **никакой отдельной консоли и CLI-скриптов** не нужно.
+**Universal AI agent skill** for **Jira task automation** via **MCP Atlassian**. Supports **6 AI agents**: OpenCode, Claude Code, Cursor, Hermes, Codex, and **Antigravity**. All commands run directly in chat — **no separate terminal or CLI scripts** required during daily work.
 
-## Почему jira-task-formatter
+## Why jira-task-formatter
 
-| Проблема | Решение |
+| Problem | Solution |
 |---|---|
-| Ручное создание тикетов отнимает время | **Jira task automation** прямо в чате AI-ассистента |
-| Нет единых шаблонов для команды | **10 типов задач** (Epic, Story, Bug, Task, Subtask, Analysis, Design, Dev, Testing, Defect) с валидацией |
-| Сложная иерархия Epic → Story → Subtask | **Иерархические черновики** одной командой: `/jira-task draft full` |
-| Официальный Atlassian CLI сложен для повседневных задач | **Лёгкая альтернатива** — нативные скиллы для OpenCode, Claude Code, Cursor |
-| Python-скрипты и GitHub Actions требуют поддержки | **Нет кодовой базы** — настройка через диалог в чате, работает через MCP Atlassian |
+| Manual ticket creation wastes dev time | **Jira task automation** directly inside your AI assistant chat |
+| No unified team templates | **10 issue types** (Epic, Story, Task, Bug, Subtask, Analysis, Design, Dev, Testing, Defect) with validation |
+| Complex Epic → Story → Subtask hierarchies | **Hierarchical drafts** with one command: `/jira-task draft full` |
+| Official Atlassian CLI is heavy for daily work | **Lightweight native skill** for OpenCode, Claude Code, Cursor, Hermes, Codex, Antigravity |
+| Custom Python scripts & CI need maintenance | **Zero runtime codebase** — chat-driven setup via MCP Atlassian |
 
-> **Сравнение:** в отличие от `go-jira`, `atlassian-cli`, самописных Python-скриптов или Zapier/Make — jira-task-formatter работает **внутри вашего AI-ассистента**, использует **MCP Atlassian** для безопасной связи с Jira и не требует отдельной CI/CD инфраструктуры.
+> **Comparison:** unlike `go-jira`, `atlassian-cli`, custom scripts, or Zapier/Make — jira-task-formatter runs **inside your AI assistant**, uses **MCP Atlassian** for Jira access, and requires no separate CI/CD infrastructure.
 
-## Универсальная установка
+## Universal Installation
 
-Установщик автоматически определяет установленные агенты и предлагает выбор.
+The installer detects installed AI agents and lets you choose where to install.
 
-### Через npx (рекомендуется)
+### Via npx (recommended)
 
 ```bash
-# Интерактивный режим — авто-детект агентов + выбор
+# Interactive mode — auto-detect agents + choose
 npx @aloha_kaptoxa/jira-task-formatter install
 
-# Конкретный агент
+# Specific agent
 npx @aloha_kaptoxa/jira-task-formatter install --agent=claudecode
 
-# Во все обнаруженные агенты сразу
+# Install to all detected agents
 npx @aloha_kaptoxa/jira-task-formatter install --agent=all
 
-# С кастомной директорией
+# Custom directory
 npx @aloha_kaptoxa/jira-task-formatter install --agent=cursor --dir=~/.cursor/rules
 
-# Режим предварительного просмотра (dry-run) — без изменений
+# Dry-run mode — preview changes without writing files
 npx @aloha_kaptoxa/jira-task-formatter install --dry-run
 
-# Пропуск проверки MCP
+# Skip MCP config check
 npx @aloha_kaptoxa/jira-task-formatter install --verify-mcp=false
 ```
 
-### Проверка MCP Atlassian
+### Verify MCP Atlassian
 
 ```bash
-# Проверить конфигурацию MCP Atlassian
+# Check MCP Atlassian configuration
 npx @aloha_kaptoxa/jira-task-formatter verify-mcp
 ```
 
-### Поддерживаемые агенты
+### Supported Agents
 
-| Агент | Куда ставится | Формат |
-|-------|---------------|--------|
-| **OpenCode** | `~/.config/opencode/skills/jira-task-formatter/` | Нативный скилл |
+| Agent | Install Location | Format |
+|-------|------------------|--------|
+| **OpenCode** | `~/.config/opencode/skills/jira-task-formatter/` | Native skill |
 | **Claude Code** | `~/.claude/agents/jira-task.md` + `~/.claude/commands/jira-task.md` | Agent + Command |
-| **Cursor** | `~/.cursor/rules/jira-task.mdc` + поддержка | `.mdc` правило |
-| **Hermes** | `~/.hermes/skills/jira-task-formatter/` | Нативный скилл |
-| **Codex** | `~/.codex/skills/jira-task-formatter/` + `codex-manifest.json` | Нативный скилл + манифест |
-| **Antigravity** | `~/.gemini/config/skills/jira-task-formatter/` | Нативный скилл |
+| **Cursor** | `~/.cursor/rules/jira-task.mdc` + `jira-task-support/` | `.mdc` rule |
+| **Hermes** | `~/.hermes/skills/jira-task-formatter/` | Native skill |
+| **Codex** | `~/.codex/skills/jira-task-formatter/` + `codex-manifest.json` | Native skill + manifest |
+| **Antigravity** | `~/.gemini/config/skills/jira-task-formatter/` | Native skill |
 
-### Удаление
+### Uninstall
 
 ```bash
-# Интерактивный или конкретный агент
+# Specific agent
 npx @aloha_kaptoxa/jira-task-formatter uninstall --agent=cursor
 
-# По умолчанию — все агенты (включая Antigravity)
+# Default — all agents (including Antigravity)
 npx @aloha_kaptoxa/jira-task-formatter uninstall
 ```
 
-### Список обнаруженных агентов
+### List Detected Agents
 
 ```bash
 npx @aloha_kaptoxa/jira-task-formatter list
 ```
 
-### Вручную (только OpenCode)
-
-Скопируйте папку навыка в директорию навыков OpenCode:
+### Manual Installation (OpenCode only)
 
 ```bash
+# Global install
 cp -r jira-task-formatter ~/.config/opencode/skills/
-```
 
-Или локально для проекта:
-
-```bash
+# Project-local install
 cp -r jira-task-formatter .opencode/skill/
 ```
 
-Перезапустите ваш AI-агент после установки.
+Restart your AI agent after installation.
 
-## Команда
+## Usage
 
-**Slash-команда `/jira-task`** — единая точка входа для всей работы с Jira:
+**Slash command `/jira-task`** — single entry point for all Jira workflows:
 
 ```
-/jira-task — интерактивное меню (Epic, Story, Task, Bug, подзадача, черновики, конфиг, кэш)
+/jira-task — interactive menu (Epic, Story, Task, Bug, Subtask, drafts, config, cache)
 ```
 
-### Быстрые команды
+### Quick Commands
 
-| Команда | Описание |
-|---------|----------|
-| `/jira-task` | Главное интерактивное меню |
-| `/jira-task config` | Настройка/переконфигурация проекта |
-| `/jira-task epic` | Быстрое создание Epic |
-| `/jira-task story` | Быстрое создание Story |
-| `/jira-task task` | Быстрое создание Task (BT) |
-| `/jira-task bug` | Быстрое создание Bug |
-| `/jira-task subtask` | Создание подзадачи с выбором типа |
-| `/jira-task draft epic` | Создать драфтовый Epic |
-| `/jira-task draft story` | Создать Историю под существующим Epic |
-| `/jira-task draft full` | Полный черновик: Epic → BT → Story → Подзадачи (**массовое создание подзадач**) |
-| `/jira-task draft bt-story` | BT + Story под существующим Epic + Подзадачи |
-| `/jira-task subtask` | Создание подзадачи с выбором типа (**bulk subtasks**) |
-| `/jira-task validate` | Валидация JSON задачи |
-| `/jira-task preview` | Превью без создания в Jira |
-| `/jira-task refresh-cache` | Обновить кэш компонентов/эпиков/спринтов |
+| Command | Description |
+|---------|-------------|
+| `/jira-task` | Main interactive menu |
+| `/jira-task config` | Configure / reconfigure project |
+| `/jira-task epic` | Quick create Epic (with preview & confirmation) |
+| `/jira-task story` | Quick create Story (with preview & confirmation) |
+| `/jira-task task` | Quick create Task / BT (with preview & confirmation) |
+| `/jira-task bug` | Quick create Bug (with preview & confirmation) |
+| `/jira-task subtask` | Create Subtask with dynamic type selection |
+| `/jira-task draft epic` | Create draft Epic |
+| `/jira-task draft story` | Create draft Story under existing Epic |
+| `/jira-task draft full` | Full hierarchy draft: Epic → BT → Story → Subtasks (Analysis + Dev) |
+| `/jira-task draft bt-story` | BT + Story under existing Epic + Subtasks (Analysis + Dev) |
+| `/jira-task validate` | Validate issue JSON |
+| `/jira-task preview` | Preview table/JSON without creating in Jira |
+| `/jira-task refresh-cache` | Refresh cached components, epics, and sprints via MCP |
+| `/jira-task estimate` | Set or view time estimate (`timetracking_originalestimate`) |
 
-## Требования
+## Requirements
 
-- OpenCode с настроенным **MCP Atlassian** (`mcp-atlassian.jira_*`).
-- Доступ к проекту Jira.
-- При отсутствии MCP навык предупредит и будет работать только в режиме превью.
+- Supported AI agent with **MCP Atlassian** (`mcp-atlassian.jira_*`) configured.
+- Access to a Jira project.
+- If MCP is unavailable, the skill warns and runs in preview-only mode.
 
-## Конфигурация (интерактивная, в чате)
+## Configuration (Interactive, in Chat)
 
-При первом запуске `/jira-task` агент проверяет `.jira-config.json` в корне проекта:
+On the first run of `/jira-task`, the skill checks `.jira-config.json` in your project root:
 
-- **Файл не существует** — запускается полная пошаговая настройка через диалог в чате.
-- **Файл существует и заполнен `projectKey`** — настройка пропускается.
-- **Полная перенастройка** — `/jira-task config`.
+- **File missing** — starts a step-by-step interactive setup in chat.
+- **File exists with `projectKey`** — skips setup and uses saved settings.
+- **Full reconfiguration** — run `/jira-task config`.
 
-### Шаги настройки:
+### Setup Steps
 
-1. **Язык интерфейса** — выбор: Русский / English / 中文 / Español / Авто (по чату)
-2. **Проект Jira** — ввод ключа проекта (PROJ, DEV, ACV2...), проверка через MCP
-3. **Board ID** (опционально) — для доступа к спринтам, берётся из URL доски
-4. **Типы задач** — **автоматическая загрузка из Jira** через `jira_get_project_issue_types`:
-   - Агент сам вызывает MCP и получает **все** типы задач проекта
-   - Разделяет по полю `subtask`: `false` → родительские, `true` → подзадачи
-   - Показывает полный список для подтверждения (Enter = ок, "нет" = ручной ввод)
-   - В конфиг сохраняются **оригинальные названия из Jira** (на любом языке)
-5. **Компонент по умолчанию** (опционально) — свободный ввод, авто-добавляется в задачи
-6. **Кэш** — загружается автоматически в фоне (компоненты, эпики, спринты)
+1. **Interface Language** — Русский / English / 中文 / Español / Auto (from chat)
+2. **Jira Project Key** — e.g. `PROJ`, `DEV`, verified via MCP
+3. **Board ID** (optional) — for sprint lookup, taken from Board Settings URL
+4. **Issue Types** — **auto-loaded from Jira** via `jira_get_project_issue_types`:
+   - Split by `subtask`: `false` → `parent`, `true` → `subtask`
+   - Shows full list for confirmation (Enter to accept, or manual fallback)
+   - Preserves **exact localized Jira issue type names**
+5. **Default Component** (optional) — free text, auto-applied to created issues
+6. **Cache** — populated automatically in the background (components, epics, sprints)
 
-### Структура `.jira-config.json` (пример для проекта с русскими названиями):
+### Example `.jira-config.json`
 
 ```json
 {
-  "projectKey": "AKDT",
-  "boardId": "1492",
-  "language": "ru",
-  "defaultComponent": "ALOHA.KAPTOXA",
+  "projectKey": "PROJ",
+  "boardId": "123",
+  "language": "en",
+  "defaultComponent": "Backend",
   "issueTypes": {
-    "parent": ["Epic", "История", "Задача", "Ошибка", "Бизнес-требование", "Разработка", "DevOps", "Задача ИБ", "Архитектура"],
-    "subtask": ["Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"]
+    "parent": ["Epic", "Story", "Task", "Bug"],
+    "subtask": ["Sub-task", "DevTask", "AnalysisTask", "TestingTask", "DesignTask", "Defect"]
   },
-  "cachedComponents": [...],
-  "cachedEpics": [...],
-  "cachedSprints": [...],
+  "cachedComponents": [],
+  "cachedEpics": [],
+  "cachedSprints": [],
   "configVersion": 2
 }
 ```
 
-**Ключевая особенность:** типы задач загружаются **автоматически** из вашего Jira проекта через `jira_get_project_issue_types` — никаких хардкодов. Все кастомные типы задач подхватываются автоматически. В конфиг сохраняются **точные названия из Jira** (любой язык).
+## Translations
 
-## Подробнее
+- [Русский](README_RU.md)
+- [中文](README_ZH.md)
+- [Español](README_ES.md)
 
-См. `SKILL.md` — полное описание команд, форматов заголовков, черновиков и валидации.
+## More Details
 
-Лицензия: MIT
+See [SKILL.md](SKILL.md) for full command specs, summary formats, draft templates, preview/confirmation flows, and validation rules, and [SETUP.md](SETUP.md) for MCP Atlassian setup.
+
+License: MIT

@@ -1,100 +1,108 @@
 # MCP Atlassian Setup Guide
 
-Complete configuration guide for MCP Atlassian integration with jira-task-formatter.
+Complete configuration guide for MCP Atlassian integration with `jira-task-formatter`.
 
 ---
 
 ## Prerequisites
 
-- Jira Cloud account (Server/DC not yet supported)
-- Jira API token (not password)
-- OpenCode installed
+- Jira Cloud or Server/Data Center account
+- Jira API token (or Personal Access Token for Server/DC)
+- Supported AI coding agent (OpenCode, Claude Code, Cursor, Hermes, Codex, or Antigravity)
 - Node.js 18+
 
 ---
 
-## Quick Setup (Automatic)
+## Quick Setup
 
 ```bash
-# 1. Install jira-task-formatter (auto-configures MCP)
+# 1. Install jira-task-formatter
 npx @aloha_kaptoxa/jira-task-formatter install
 
-# 2. Verify MCP connection
+# 2. Verify detected MCP Atlassian configuration
 npx @aloha_kaptoxa/jira-task-formatter verify-mcp
 ```
 
 The installer:
-1. Detects your Jira instance from existing MCP config or prompts
-2. Creates/updates `~/.config/opencode/mcp.json`
-3. Tests connection with a dry-run
-4. Installs `/jira-task` slash command
+1. Detects installed AI agents (`~/.config/opencode`, `~/.claude`, `~/.cursor`, `~/.hermes`, `~/.codex`, `~/.gemini/config`)
+2. Checks standard MCP config files for an `atlassian` / `mcp-atlassian` entry (can be skipped with `--verify-mcp=false`)
+3. Copies skill files, templates, drafts, and slash commands to the selected agent(s)
 
 ---
 
 ## Manual MCP Configuration
 
-### 1. Get Jira API Token
+### 1. Get a Jira API Token
 
 1. Go to: https://id.atlassian.com/manage-profile/security/api-tokens
 2. Click **"Create API token"**
 3. Label: `opencode-mcp`
 4. Copy token (shown once!)
 
-### 2. Find Your Jira Cloud URL
+### 2. Find Your Jira URL
 
 | Format | Example |
 |--------|---------|
-| Standard | `https://yourcompany.atlassian.net` |
-| Custom domain | `https://jira.yourcompany.com` |
-
-**Test:** Open URL in browser → should show Jira dashboard
+| Jira Cloud | `https://yourcompany.atlassian.net` |
+| Jira Server / DC | `https://jira.yourcompany.com` |
 
 ### 3. Configure MCP File
 
-**Location:** `~/.config/opencode/mcp.json` (Linux/macOS)
-**Location:** `%APPDATA%\opencode\mcp.json` (Windows)
+**OpenCode (`~/.config/opencode/opencode.jsonc`):**
 
-```json
+```jsonc
 {
-  "mcpServers": {
-    "atlassian": {
-      "command": "npx",
-      "args": [
-        "-y",
-        "@modelcontextprotocol/server-atlassian"
-      ],
-      "env": {
-        "JIRA_URL": "https://yourcompany.atlassian.net",
-        "JIRA_EMAIL": "your.email@company.com",
-        "JIRA_API_TOKEN": "your-api-token-here",
-        "CONFLUENCE_URL": "https://yourcompany.atlassian.net/wiki"
+  "mcp": {
+    "servers": {
+      "atlassian": {
+        "type": "stdio",
+        "command": "npx",
+        "args": ["-y", "mcp-atlassian"],
+        "env": {
+          "JIRA_URL": "https://yourcompany.atlassian.net",
+          "JIRA_EMAIL": "your.email@company.com",
+          "JIRA_API_TOKEN": "your-api-token-here"
+        }
       }
     }
   }
 }
 ```
 
-### 4. Restart OpenCode
+**Claude Code / Cursor (`~/.claude/mcp.json` or `~/.cursor/mcp.json`):**
 
-```bash
-# Kill and restart OpenCode to reload MCP config
-pkill -f opencode
-opencode
+```json
+{
+  "mcpServers": {
+    "atlassian": {
+      "command": "npx",
+      "args": ["-y", "mcp-atlassian"],
+      "env": {
+        "JIRA_URL": "https://yourcompany.atlassian.net",
+        "JIRA_EMAIL": "your.email@company.com",
+        "JIRA_API_TOKEN": "your-api-token-here"
+      }
+    }
+  }
+}
 ```
 
-### 5. Verify Connection
+### 4. Restart Your AI Agent
+
+Restart your agent so it reloads the MCP configuration and newly installed `/jira-task` skill.
+
+### 5. Verify MCP Config
 
 ```bash
-# Test MCP Atlassian
 npx @aloha_kaptoxa/jira-task-formatter verify-mcp
 
 # Expected output:
 # 🔍 Verifying MCP Atlassian configuration...
-#   ✅ Found Atlassian MCP in: ~/.config/opencode/mcp.json
-#   ✅ Connected to: https://yourcompany.atlassian.net
-#   ✅ User: your.email@company.com
+#   ✅ Found Atlassian MCP in: ~/.config/opencode/opencode.jsonc
 #   ✅ MCP Atlassian verification passed
 ```
+
+Then run `/jira-task` inside your AI agent chat to initialize `.jira-config.json`.
 
 ---
 
@@ -104,202 +112,33 @@ npx @aloha_kaptoxa/jira-task-formatter verify-mcp
 
 | Variable | Description | Example |
 |----------|-------------|---------|
-| `JIRA_URL` | Jira Cloud base URL | `https://company.atlassian.net` |
-| `JIRA_EMAIL` | Atlassian account email | `john@company.com` |
-| `JIRA_API_TOKEN` | API token from id.atlassian.com | `ATATT3xFfGF0...` |
+| `JIRA_URL` | Jira base URL | `https://company.atlassian.net` |
+| `JIRA_EMAIL` | Atlassian account email (Cloud) | `john@company.com` |
+| `JIRA_API_TOKEN` | API token from id.atlassian.com (Cloud) | `ATATT3xFfGF0...` |
 
-### Optional Variables
+### Optional / Server-DC Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `CONFLUENCE_URL` | Auto-detected | Confluence wiki URL |
-| `JIRA_PROJECT_KEY` | None | Default project for operations |
-| `MCP_LOG_LEVEL` | `info` | `debug`, `info`, `warn`, `error` |
-
----
-
-## Multi-Instance Setup
-
-### Multiple Jira Cloud Sites
-
-```json
-{
-  "mcpServers": {
-    "atlassian-prod": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-atlassian"],
-      "env": {
-        "JIRA_URL": "https://prod.atlassian.net",
-        "JIRA_EMAIL": "user@company.com",
-        "JIRA_API_TOKEN": "prod-token"
-      }
-    },
-    "atlassian-staging": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-atlassian"],
-      "env": {
-        "JIRA_URL": "https://staging.atlassian.net",
-        "JIRA_EMAIL": "user@company.com",
-        "JIRA_API_TOKEN": "staging-token"
-      }
-    }
-  }
-}
-```
-
-**Usage:**
-```bash
-# Use specific instance
-/jira-task story "Feature" --mcp=atlassian-staging
-```
-
----
-
-## Team Configuration (Shared)
-
-### 1. Shared Config Repository
-
-```bash
-# team-config/mcp.json (committed to repo)
-{
-  "mcpServers": {
-    "atlassian": {
-      "command": "npx",
-      "args": ["-y", "@modelcontextprotocol/server-atlassian"],
-      "env": {
-        "JIRA_URL": "https://company.atlassian.net",
-        "CONFLUENCE_URL": "https://company.atlassian.net/wiki"
-      }
-    }
-  }
-}
-```
-
-### 2. Per-User Secrets (Not Committed)
-
-```bash
-# ~/.config/opencode/mcp-secrets.json (gitignored)
-{
-  "atlassian": {
-    "JIRA_EMAIL": "your.email@company.com",
-    "JIRA_API_TOKEN": "your-personal-token"
-  }
-}
-```
-
-### 3. Merge at Runtime
-
-The installer supports merging shared config with personal secrets automatically.
+| Variable | Description |
+|----------|-------------|
+| `JIRA_PERSONAL_ACCESS_TOKEN` | Personal Access Token for Jira Server / Data Center |
+| `CONFLUENCE_URL` | Optional Confluence URL if also using Confluence tools |
 
 ---
 
 ## Troubleshooting
 
-### "MCP verification failed"
-
-| Error | Cause | Fix |
+| Issue | Cause | Fix |
 |-------|-------|-----|
-| `No MCP configuration files found` | Config missing | Run `npx @aloha_kaptoxa/jira-task-formatter install` |
-| `Atlassian MCP server not configured` | Wrong server name | Ensure `"atlassian"` key in mcpServers |
-| `Connection timeout` | Network/firewall | Check VPN, corporate firewall |
-| `401 Unauthorized` | Invalid token | Regenerate API token at id.atlassian.com |
-| `403 Forbidden` | Insufficient permissions | Ask admin for "Browse Projects" + "Create Issues" |
-| `ENOTFOUND` | Wrong Jira URL | Verify URL opens in browser |
-
-### Debug Mode
-
-```bash
-# Enable debug logging
-MCP_LOG_LEVEL=debug npx @aloha_kaptoxa/jira-task-formatter verify-mcp
-
-# Test raw MCP connection
-npx @modelcontextprotocol/server-atlassian --help
-```
-
-### Common Fixes
-
-```bash
-# 1. Token expired → regenerate
-# 2. Email mismatch → use exact Atlassian account email
-# 3. URL format → must include https://, no trailing slash
-# 4. Permissions → need "Jira User" + "Create Issues" in project
-```
-
----
-
-## Security Best Practices
-
-### 1. Token Rotation
-
-```bash
-# Rotate every 90 days
-# 1. Create new token at id.atlassian.com
-# 2. Update mcp.json
-# 3. Revoke old token
-# 4. Verify: npx @aloha_kaptoxa/jira-task-formatter verify-mcp
-```
-
-### 2. Least Privilege
-
-Create dedicated service account:
-- Email: `opencode-bot@company.com`
-- Permissions: Only required projects
-- Token: Scoped to service account
-
-### 3. Environment Variables (CI/CD)
-
-```bash
-# GitHub Actions / GitLab CI
-JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
-JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
-JIRA_URL: ${{ vars.JIRA_URL }}
-```
-
----
-
-## Verification Checklist
-
-- [ ] Jira Cloud URL accessible in browser
-- [ ] API token created at id.atlassian.com
-- [ ] Email matches Atlassian account exactly
-- [ ] `~/.config/opencode/mcp.json` exists with `atlassian` server
-- [ ] `verify-mcp` passes without errors
-- [ ] `/jira-task epic "Test"` creates issue in Jira
-- [ ] Issue appears in correct project
-
----
-
-## Advanced: Custom MCP Server
-
-For on-premise Jira or advanced needs, use custom MCP server:
-
-```json
-{
-  "mcpServers": {
-    "atlassian-custom": {
-      "command": "docker",
-      "args": [
-        "run", "-i", "--rm",
-        "-e", "JIRA_URL",
-        "-e", "JIRA_EMAIL",
-        "-e", "JIRA_API_TOKEN",
-        "mcp/atlassian:latest"
-      ],
-      "env": {
-        "JIRA_URL": "https://jira.internal.company.com",
-        "JIRA_EMAIL": "bot@company.com",
-        "JIRA_API_TOKEN": "${JIRA_API_TOKEN}"
-      }
-    }
-  }
-}
-```
+| `No MCP configuration files found` | Missing MCP config | Create `~/.config/opencode/opencode.jsonc`, `~/.claude/mcp.json`, or `~/.cursor/mcp.json` |
+| `Atlassian MCP server not configured` | Server key doesn't contain `atlassian` | Name the server `"atlassian"` or `"mcp-atlassian"` |
+| `401 Unauthorized` | Invalid token or email | Regenerate token at id.atlassian.com |
+| `403 Forbidden` | Insufficient permissions | Request "Browse Projects" and "Create Issues" in Jira |
+| `npx -y mcp-atlassian` fails | Network/registry or runtime issue | Test `npx -y mcp-atlassian --help` or run via Docker `ghcr.io/sooperset/mcp-atlassian:latest` |
 
 ---
 
 ## Related
 
-- [Hierarchy Patterns](/docs/hierarchy.md) — Using MCP for complex hierarchies
-- [Issue Types](/docs/issue-types.md) — All templates with MCP field mapping
-- [Automation](/blog/automate-jira-tickets.md) — CI/CD with MCP
+- [Hierarchy Patterns](/docs/hierarchy.md) — Epic → BT → Story → Subtask workflows
+- [Issue Types](/docs/issue-types.md) — All 10 templates and field rules
 - [Comparison](/docs/comparison.md) — MCP vs manual vs jira-task-formatter

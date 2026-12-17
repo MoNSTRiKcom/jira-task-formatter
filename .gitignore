@@ -17,3 +17,7 @@ Thumbs.db
 
 # Installer output (local copy)
 .opencode/skill/
+
+# Local project Jira configuration and agent state
+.jira-config.json
+.agents/

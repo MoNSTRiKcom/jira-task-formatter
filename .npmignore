@@ -4,4 +4,8 @@ dist/
 .DS_Store
 .git/
 .gitignore
+.agents/
+.jira-config.json
+bin/*.test.js
+vitest.config.js
 package-lock.json

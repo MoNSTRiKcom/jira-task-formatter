@@ -1,0 +1,14 @@
+{
+  "projectKey": "PROJ",
+  "boardId": "123",
+  "language": "auto",
+  "defaultComponent": "Backend",
+  "issueTypes": {
+    "parent": ["Epic", "Story", "Task", "Bug"],
+    "subtask": ["Sub-task", "DevTask", "AnalysisTask", "TestingTask", "DesignTask", "Defect"]
+  },
+  "cachedComponents": [],
+  "cachedEpics": [],
+  "cachedSprints": [],
+  "configVersion": 2
+}

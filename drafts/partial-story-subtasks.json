@@ -43,7 +43,8 @@
       }
     }
   ],
-  "batchCreate": true,
+  "batchCreate": false,
+  "sequentialCreate": true,
   "validation": {
     "preCheck": "validate_only: true",
     "requiredFields": ["projectKey"]

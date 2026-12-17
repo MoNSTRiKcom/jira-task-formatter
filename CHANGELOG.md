@@ -5,10 +5,30 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [2.1.0] - In Development
+## [2.2.0] - 2026-12-17
 
-### Planned
-- *(добавить плановые изменения для 2.1.0)*
+### Added
+- **Antigravity support** — installer and uninstaller support for `~/.gemini/config/skills` (`--agent=antigravity`), plus `vitest.config.js` and `.jira-config.example.json`
+
+### Fixed
+- **Installer package root resolution** — `getSkillRoot()` now resolves relative to `bin/install.js` (`import.meta.url`) instead of `process.cwd()`, fixing `npx` installs from outside the repo
+- **CLI flags & dry-run** — fixed `--verify-mcp=false`, boolean flag parsing (`--dry-run cursor`), wired `--yes`/`-y`, and made `uninstall --dry-run` respect dry-run mode
+- **Safe uninstall** — fixed Cursor uninstall (`jira-task.mdc` + `jira-task-support/`) and prevented `runUninstall` from deleting custom `--dir` parent directories
+- **MCP verification** — added `opencode.jsonc` comment stripping, `mcp.servers` schema support, and Antigravity/Hermes/Codex config paths
+- **Skill & docs alignment** — fixed `loadDraftTemplate`/`createIssuesSequentially` pseudocode in `SKILL.md`, synced `.opencode/command/jira-task.*`, updated `README.md`, `SETUP.md`, `docs/*`, and excluded test/local files from npm package & git index
+
+### Testing
+- Expanded Vitest suite to 33 unit tests covering `getSkillRoot`, `parseArgs`, `antigravity`, Cursor/Claude Code uninstall, `DRY_RUN`, and `opencode.jsonc` MCP verification
+
+---
+
+## [2.1.0] - 2026-12-11
+
+### Added
+- **Default uninstall all** — `uninstall` defaults to `--agent=all` across all supported agents
+
+### Fixed
+- **Multi-agent uninstall** — fixed `uninstall --agent=all` support for Cursor, Hermes, and other agents
 
 ---
 

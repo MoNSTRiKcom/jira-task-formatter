@@ -119,10 +119,10 @@ cp -r jira-task-formatter .opencode/skill/
 
 ```json
 {
-  "projectKey": "AKDT",
-  "boardId": "1492",
+  "projectKey": "PROJ",
+  "boardId": "123",
   "language": "ru",
-  "defaultComponent": "ALOHA.KAPTOXA",
+  "defaultComponent": "Backend",
   "issueTypes": {
     "parent": ["Epic", "История", "Задача", "Ошибка", "Бизнес-требование", "Разработка", "DevOps", "Задача ИБ", "Архитектура"],
     "subtask": ["Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"]
@@ -165,11 +165,12 @@ cp -r jira-task-formatter .opencode/skill/
 | `/jira-task subtask` | Создание подзадачи с выбором типа |
 | `/jira-task draft epic` | Создать драфтовый Epic |
 | `/jira-task draft story` | Создать Историю под существующим Epic |
-| `/jira-task draft full` | Полный черновик: Epic → BT → Story → Подзадачи (Анализ + Разработка)  — **массовое создание подзадач** |
+| `/jira-task draft full` | Полный черновик: Epic → BT → Story → Подзадачи (Анализ + Разработка) — **массовое создание подзадач** |
 | `/jira-task draft bt-story` | BT + Story под существующим Epic + Подзадачи |
-| `/jira-task subtask` | Создание подзадачи с выбором типа (**bulk subtasks**) |
+| `/jira-task validate` | Валидация JSON задачи |
 | `/jira-task preview` | Превью без создания в Jira |
 | `/jira-task refresh-cache` | Обновить кэш компонентов/эпиков/спринтов |
+| `/jira-task estimate` | Установить/показать оценку времени (`timetracking_originalestimate`) |
 
 ### Форматы Summary (обязательные)
 

@@ -3,10 +3,10 @@ name: jira-task
 description: Create Jira issues with interactive prompts, templates, and draft creation via MCP Atlassian
 arguments:
   - name: command
-    description: Command to execute (epic, story, task, bug, subtask, draft, validate, preview, config, refresh-cache)
+    description: Command to execute (epic, story, task, bug, subtask, draft, validate, preview, config, refresh-cache, estimate)
     required: false
   - name: subcommand
-    description: Subcommand for draft (epic, story)
+    description: Subcommand for draft (epic, story, full, bt-story)
     required: false
 ---
 
@@ -90,7 +90,7 @@ arguments:
 
 **Драфтовый Epic (epic)** — создаёт Epic с дефолтным заголовком `DRAFT: Инициатива` и описанием-шаблоном (Wiki + Кратко). Пользователь может принять дефолт или ввести своё.
 
-**История под Epic (story)** — агент запрашивает ключ существующего Epic (например, `AKDT-12345`), затем создаёт Story с дефолтным заголовком `DRAFT: Часть истории инициативы` и Epic Link на указанный Epic через `additional_fields.epicKey`. Пользователь может принять дефолт или ввести своё.
+**История под Epic (story)** — агент запрашивает ключ существующего Epic (например, `PROJ-12345`), затем создаёт Story с дефолтным заголовком `DRAFT: Часть истории инициативы` и Epic Link на указанный Epic через `additional_fields.epicKey`. Пользователь может принять дефолт или ввести своё.
 
 **Полный черновик (full)** — создаёт полную иерархию в режиме **автозаполнения** (без промптов для полей):
 1. **Epic** — `DRAFT: Инициатива` (дефолт из шаблона)
@@ -181,12 +181,12 @@ arguments:
 
 ```js
 jira_create_issue({
-  project_key: "AKDT",
+  project_key: "PROJ",
   issue_type: "Подзадача",        // точное название из issueTypes.subtask конфига
   summary: "Текст подзадачи",
   description: "Описание...",
-  components: "ALOHA.KAPTOXA",
-  additional_fields: '{"parent": "AKDT-2032"}',  // JSON-строка с ключом родителя
+  components: "Backend",
+  additional_fields: '{"parent": "PROJ-2032"}',  // JSON-строка с ключом родителя
   timetracking_originalestimate: "4h"            // оценка времени (опционально)
 })
 ```
@@ -245,7 +245,7 @@ Wiki: {wikiUrl}
 ## ⚠️ Важно: Epic Link проставляется автоматически через additional_fields.epicKey
 
 В режиме `draft story`:
-- Пользователь указывает ключ существующего Epic (например, `AKDT-12345`)
+- Пользователь указывает ключ существующего Epic (например, `PROJ-12345`)
 - Агент создаёт Story с Epic Link на указанный Epic через `additional_fields.epicKey` в `jira_create_issue`
 - Ключ Epic известен до создания, поэтому Epic Link проставляется **автоматически**
 
@@ -391,10 +391,10 @@ Wiki: {wikiUrl}
 
 ```json
 {
-  "projectKey": "AKDT",
-  "boardId": "1492",
+  "projectKey": "PROJ",
+  "boardId": "123",
   "language": "ru",
-  "defaultComponent": "ALOHA.KAPTOXA",
+  "defaultComponent": "Backend",
   "issueTypes": {
     "parent": ["Epic", "История", "Задача", "Ошибка", "Бизнес-требование", "Разработка", "DevOps", "Задача ИБ", "Архитектура"],
     "subtask": ["Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"]
@@ -436,12 +436,12 @@ Wiki: {wikiUrl}
 
 ```js
 jira_create_issue({
-  project_key: "AKDT",
+  project_key: "PROJ",
   issue_type: "Подзадача",        // точное название из issueTypes.subtask конфига
   summary: "Текст подзадачи",
   description: "Описание...",
-  components: "ALOHA.KAPTOXA",
-  additional_fields: '{"parent": "AKDT-2032"}',  // JSON-строка с ключом родителя
+  components: "Backend",
+  additional_fields: '{"parent": "PROJ-2032"}',  // JSON-строка с ключом родителя
   timetracking_originalestimate: "4h"            // оценка времени (опционально)
 })
 ```
@@ -460,7 +460,7 @@ jira_create_issue({
 ### Как создавать подзадачи через MCP:
 
 1. `issue_type` — точное локализованное название из `issueTypes.subtask` (например: "Подзадача", "Дефект", "Задача на анализ", "Задача на разработку", "Задача на тестирование", "Задача на дизайн")
-2. `additional_fields` — **JSON-строка** (не объект!) с полем `parent`: `'{"parent": "AKDT-12345"}'`
+2. `additional_fields` — **JSON-строка** (не объект!) с полем `parent`: `'{"parent": "PROJ-12345"}'`
 3. `timetracking_originalestimate` — оценка времени (опционально, формат Jira duration: `1h 30m`, `4h`, `2d`, `30m`)
 4. Остальные поля — как обычно (`summary`, `description`, `components`, `sprint`)
 
@@ -530,9 +530,9 @@ jira_create_issue({
 
 | # | Ключ | Название (Summary) | Тип | Статус | Исполнитель | Подзадачи | Описание (preview) | Ссылка |
 |---|------|-------------------|-----|--------|-------------|-----------|-------------------|--------|
-| 1 | AKDT-12345 | DRAFT: Инициатива | Epic | To Do | — | 4 шт (AKDT-12346, -12347...) | Wiki: ... | 🔗 |
-| 2 | AKDT-12346 | DRAFT: БТ | Task | In Progress | user@example.com | 0 | Wiki: ... | 🔗 |
-| 3 | AKDT-12347 | DRAFT: История | Story | To Do | — | 2 шт (AKDT-12348, -12349) | Wiki: ... | 🔗 |
+| 1 | PROJ-12345 | DRAFT: Инициатива | Epic | To Do | — | 4 шт (PROJ-12346, -12347...) | Wiki: ... | 🔗 |
+| 2 | PROJ-12346 | DRAFT: БТ | Task | In Progress | user@example.com | 0 | Wiki: ... | 🔗 |
+| 3 | PROJ-12347 | DRAFT: История | Story | To Do | — | 2 шт (PROJ-12348, -12349) | Wiki: ... | 🔗 |
 
 Всего: 3 задачи
 ```
@@ -550,7 +550,7 @@ jira_create_issue({
 ```
 ⚠️ ВНИМАНИЕ: Каскадное удаление!
 
-Удаление Epic (AKDT-12345) приведёт к удалению:
+Удаление Epic (PROJ-12345) приведёт к удалению:
   - 2 связанных Task (Business Requirement)
   - 1 Story
   - 6 подзадач (AnalysisTask, DevTask, TestingTask...)
@@ -568,9 +568,9 @@ jira_create_issue({
 Вопрос: Исключить задачи из удаления (введите номера через запятую, например: 1,3)
 
 Текущий список:
-  1. AKDT-12345 — Epic — DRAFT: Инициатива
-  2. AKDT-12346 — Task — DRAFT: БТ
-  3. AKDT-12347 — Story — DRAFT: История
+  1. PROJ-12345 — Epic — DRAFT: Инициатива
+  2. PROJ-12346 — Task — DRAFT: БТ
+  3. PROJ-12347 — Story — DRAFT: История
 
 Ваш выбор: _
 ```

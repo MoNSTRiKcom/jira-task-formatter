@@ -4,12 +4,12 @@
   "arguments": [
     {
       "name": "command",
-      "description": "Command to execute (epic, story, task, bug, subtask, draft, validate, preview, config, refresh-cache)",
+      "description": "Command to execute (epic, story, task, bug, subtask, draft, validate, preview, config, refresh-cache, estimate)",
       "required": false
     },
     {
       "name": "subcommand",
-      "description": "Subcommand for draft (full, bt-story, story-subtasks) or config action (reset)",
+      "description": "Subcommand for draft (epic, story, full, bt-story) or config action",
       "required": false
     }
   ]

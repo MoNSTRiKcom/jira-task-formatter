@@ -1,7 +1,7 @@
 {
   "name": "@aloha_kaptoxa/jira-task-formatter",
-  "version": "2.1.0",
-  "description": "Jira Task Formatter - Universal installer for OpenCode, Claude Code, Cursor, Hermes, Codex. Create Jira issues via MCP Atlassian. Command: /jira-task",
+  "version": "2.2.0",
+  "description": "Jira Task Formatter - Universal installer for OpenCode, Claude Code, Cursor, Hermes, Codex, Antigravity. Create Jira issues via MCP Atlassian. Command: /jira-task",
   "type": "module",
   "bin": {
     "jira-task-formatter": "bin/install.js"
@@ -20,7 +20,8 @@
     "templates",
     "drafts",
     ".opencode",
-    "bin",
+    ".jira-config.example.json",
+    "bin/install.js",
     "docs",
     "blog"
   ],
@@ -40,6 +41,7 @@
     "cursor",
     "hermes",
     "codex",
+    "antigravity",
     "skill",
     "jira",
     "atlassian",
@@ -51,7 +53,7 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/MoNSTRiKcom/jira-task-formatter.git"
+    "url": "git+https://github.com/MoNSTRiKcom/jira-task-formatter.git"
   },
   "bugs": {
     "url": "https://github.com/MoNSTRiKcom/jira-task-formatter/issues"

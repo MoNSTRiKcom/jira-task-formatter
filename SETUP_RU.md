@@ -20,9 +20,9 @@
 | `jira_get_project_issue_types` | **Автозагрузка типов задач** из проекта (критично!) |
 | `jira_get_create_fields` | Поля создания задач (для валидации) |
 | `jira_delete_issue` | Удаление задач |
-| `jira_link_to_epic` | Связывание с Epic (через customfield_10101) |
+| `jira_link_to_epic` | Связывание с Epic |
 | `jira_create_issue_link` | Создание связей между задачами (Issue Links) |
-| `jira_update_issue` | Обновление полей (Epic Link через customfield_10101) |
+| `jira_edit_issue` | Редактирование полей задачи |
 
 ---
 
@@ -210,10 +210,10 @@ cat ~/.config/opencode/opencode.jsonc
 
 ```bash
 # Глобально в ~/.config/opencode/skills/
-npx @aloha_kaptoxa/jira-task-formatter@2.0.1 install
+npx @aloha_kaptoxa/jira-task-formatter install
 
 # Или в конкретную папку
-npx @aloha_kaptoxa/jira-task-formatter@2.0.1 install ~/.config/opencode/skills
+npx @aloha_kaptoxa/jira-task-formatter install --agent=opencode --dir=~/.config/opencode/skills/jira-task-formatter
 ```
 
 ### Вручную
@@ -234,7 +234,7 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 1. Запустите `/jira-task`
 2. Выберите **3. config** → **Настроить проект**
 3. Пройдёт 6-шаговый мастер:
-   - **Project Key** — ключ проекта Jira (например, `AKDT`, `PROJ`, `DEV`)
+   - **Project Key** — ключ проекта Jira (например, `PROJ`, `DEV`)
    - **Board ID** — ID доски для спринтов (опционально, найдите в URL Board Settings)
    - **Language** — язык интерфейса (ru/en/zh/es/auto)
    - **Default Component** — компонент по умолчанию (опционально, свободный текст)
@@ -245,10 +245,10 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 
 ```json
 {
-  "projectKey": "AKDT",
+  "projectKey": "PROJ",
   "boardId": "123",
   "language": "ru",
-  "defaultComponent": "ALOHA.KAPTOXA",
+  "defaultComponent": "Backend",
   "issueTypes": {
     "parent": ["Epic", "История", "Задача", "Ошибка", "Бизнес-требование", "Разработка", "DevOps", "Задача ИБ", "Архитектура"],
     "subtask": ["Подзадача", "Дефект", "Задача на тестирование", "Задача на дизайн", "Задача на анализ", "Задача на разработку"]
@@ -275,7 +275,7 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 | 3 | Draft full: Epic → BT → Story → 2 Subtasks | `SKILL.md` стр. ~60, `drafts/full-draft.json` | ✅ |
 | 4 | Draft bt-story: BT + Story под Epic + 2 Subtasks | `SKILL.md` стр. ~65, `drafts/bt-story-draft.json` | ✅ |
 | 5 | Подзадачи через `additional_fields` JSON | `SKILL.md` стр. 292, 423-430, `.opencode/command/jira-task.md` | ✅ |
-| 6 | Epic Link через `customfield_10101` + `jira_update_issue` | `SKILL.md` стр. 468, `.opencode/command/jira-task.md` | ✅ |
+| 6 | Epic Link через `additional_fields.epicKey` + фоллбек `jira_link_to_epic` | `SKILL.md`, `.opencode/command/jira-task.md` | ✅ |
 | 7 | Issue Link "Родитель-потомок" (10401) | `SKILL.md` стр. 471, `drafts/*.json` links | ✅ |
 | 8 | Автозагрузка типов через `jira_get_project_issue_types` | `SKILL.md` стр. 84-90, `config/schema.json` | ✅ |
 | 9 | Конфиг v2 с `issueTypes.parent/subtask` | `config/schema.json`, `SKILL.md` | ✅ |
@@ -290,7 +290,7 @@ cp -r jira-task-formatter ~/.config/opencode/skills/
 
 ```bash
 # 1. Проверить версию пакета
-npm view @aloha_kaptoxa/jira-task-formatter@2.0.1
+npm view @aloha_kaptoxa/jira-task-formatter
 
 # 2. Проверить SKILL.md на соответствие реализации
 grep -n "draft full\|draft bt-story\|additional_fields\|customfield_10101\|Родитель-потомок" SKILL.md
@@ -318,7 +318,7 @@ cat .opencode/command/jira-task.json | jq '.arguments'
 | `403 Forbidden` | У токена нет прав — проверьте разрешения в Jira (Browse Projects, Create Issues) |
 | Типы задач не загружаются | Проверьте доступ к проекту, вызовите `jira_get_project_issue_types` вручную |
 | Подзадачи не создаются | Убедитесь, что `issue_type` = точное название из `issueTypes.subtask` (локализованное) |
-| Epic Link не ставится | Используйте `jira_update_issue` с `customfield_10101`, а не параметр `epic_link` |
+| Epic Link не ставится | Передавайте `additional_fields.epicKey` и проверяйте через `jira_get_issue` / `jira_link_to_epic` |
 
 ---
 
